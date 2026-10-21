@@ -1,0 +1,14 @@
+# compiled files
+*.exe
+*.out
+*.o
+
+# PlatformIO build folder for later
+.pio/
+
+# VS Code local settings
+.vscode/
+
+# operating system files
+.DS_Store
+Thumbs.db
