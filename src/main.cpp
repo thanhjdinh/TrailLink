@@ -21,46 +21,14 @@
 #include <RadioLib.h>
 #include <SSD1306Wire.h>
 #include "Packet.h"
+#include "HeltecV4.h"
 
 #ifndef DEVICE_ID
 #define DEVICE_ID 1
 #endif
 
-// ---------------- pins ----------------
-
-// my buttons, each one goes from the pin to GND (internal pull-ups, so pressed = LOW)
-// NOT using gpio5 like the report said, the V4.3 board uses gpio5 for the radio front end
-const int NEXT_PIN = 4;
-const int SEND_PIN = 6;
-const int SOS_PIN = 47;
-
-// built into the heltec V4 board (from the V4 pin map / meshtastic V4 variant file)
-const int LED_PIN = 35;         // white led on the board
-const int VEXT_PIN = 36;        // LOW = turn on power to the oled
-const int OLED_RESET_PIN = 21;
-const int OLED_SDA_PIN = 17;
-const int OLED_SCL_PIN = 18;
-const int BATTERY_PIN = 1;      // battery voltage divider goes here
-const int ADC_CTRL_PIN = 37;    // HIGH = connect the battery divider
-
-// sx1262 lora radio
-const int LORA_NSS_PIN = 8;
-const int LORA_SCK_PIN = 9;
-const int LORA_MOSI_PIN = 10;
-const int LORA_MISO_PIN = 11;
-const int LORA_RESET_PIN = 12;
-const int LORA_BUSY_PIN = 13;
-const int LORA_DIO1_PIN = 14;
-
-// the V4 has an extra amplifier chip (front end) between the sx1262 and the antenna
-const int FEM_POWER_PIN = 7;    // HIGH = power on the front end chip
-const int FEM_ENABLE_PIN = 2;   // HIGH = front end chip enabled
-// the pin that switches the front end into transmit mode depends on the board revision:
-//   V4.2 (GC1109 chip)   -> gpio46
-//   V4.3 (KCT8103L chip) -> gpio5
-// setupFrontEnd() figures out which one this board is
-int femTxPin = 46;
-bool isV43 = false;
+// all the board pins (radio, oled, buttons, led) are in include/HeltecV4.h
+// set HELTEC_V4_CHIP in that file to match your board (R2 or R8)
 
 // ---------------- lora settings ----------------
 // both boards MUST use the exact same settings or they won't hear each other
@@ -72,7 +40,6 @@ const int LORA_CODING_RATE = 5;        // 4/5
 const int LORA_SYNC_WORD = 0x12;       // private sync word, so we ignore lorawan / meshtastic traffic
 const int LORA_TX_POWER = 10;          // dBm out of the sx1262. the front end adds roughly +10 dB on top
 const int LORA_PREAMBLE = 8;
-const float LORA_TCXO_VOLTAGE = 1.8;   // the V4 radio uses a 1.8 V tcxo
 
 // ---------------- timing ----------------
 
@@ -84,7 +51,7 @@ const unsigned long BATTERY_CHECK_MS = 30000;
 // ---------------- objects ----------------
 
 SX1262 radio = new Module(LORA_NSS_PIN, LORA_DIO1_PIN, LORA_RESET_PIN, LORA_BUSY_PIN);
-SSD1306Wire display(0x3c, OLED_SDA_PIN, OLED_SCL_PIN, GEOMETRY_128_64);
+SSD1306Wire display(OLED_ADDRESS, OLED_SDA_PIN, OLED_SCL_PIN, GEOMETRY_128_64);
 
 // ---------------- device state ----------------
 
@@ -356,39 +323,6 @@ void checkScreenTimeout()
 
 // ---------------- radio setup ----------------
 
-// turns on the V4's front end chip and figures out if this is a V4.2 or V4.3
-// (same trick the meshtastic firmware uses: with the front end powered,
-//  gpio2 reads HIGH on a V4.3 and LOW on a V4.2)
-void setupFrontEnd()
-{
-    pinMode(FEM_POWER_PIN, OUTPUT);
-    digitalWrite(FEM_POWER_PIN, HIGH);
-    delay(5);
-
-    pinMode(FEM_ENABLE_PIN, INPUT);
-    delay(1);
-    isV43 = (digitalRead(FEM_ENABLE_PIN) == HIGH);
-
-    if (isV43)
-    {
-        femTxPin = 5;
-    }
-    else
-    {
-        femTxPin = 46;
-    }
-
-    pinMode(FEM_ENABLE_PIN, OUTPUT);
-    digitalWrite(FEM_ENABLE_PIN, HIGH);
-
-    // start in receive mode
-    pinMode(femTxPin, OUTPUT);
-    digitalWrite(femTxPin, LOW);
-
-    Serial.print("Board revision: ");
-    Serial.println(isV43 ? "V4.3 (KCT8103L front end)" : "V4.2 (GC1109 front end)");
-}
-
 // interrupt from the radio's DIO1 pin, keep it tiny
 void IRAM_ATTR onRadioInterrupt()
 {
@@ -397,7 +331,10 @@ void IRAM_ATTR onRadioInterrupt()
 
 void setupRadio()
 {
+    // turn on the radio front end chip (in HeltecV4.h)
     setupFrontEnd();
+    Serial.print("Board revision: ");
+    Serial.println(boardIsV43 ? "V4.3 (KCT8103L front end)" : "V4.2 (GC1109 front end)");
 
     SPI.begin(LORA_SCK_PIN, LORA_MISO_PIN, LORA_MOSI_PIN, LORA_NSS_PIN);
 
@@ -463,9 +400,9 @@ bool sendLoRaMessage(Packet p)
     packetToBytes(p, bytes);
 
     // front end into transmit mode, send, then back to receive
-    digitalWrite(femTxPin, HIGH);
+    frontEndTransmit(true);
     int state = radio.transmit(bytes, PACKET_SIZE);
-    digitalWrite(femTxPin, LOW);
+    frontEndTransmit(false);
 
     // the "transmit done" interrupt sets the same flag as a received packet, so clear it
     packetWaiting = false;
@@ -607,15 +544,7 @@ void handleButtons()
 
 void checkBattery()
 {
-    // the board has a divider (100k / 390k) on the battery, gpio37 connects it
-    digitalWrite(ADC_CTRL_PIN, HIGH);
-    delay(5);
-    int milliVolts = analogReadMilliVolts(BATTERY_PIN);
-    digitalWrite(ADC_CTRL_PIN, LOW);
-
-    // undo the divider: vbat = vadc * (100 + 390) / 100
-    // TODO check this against a multimeter, it might need a small correction
-    batteryVoltage = milliVolts * 4.9 / 1000.0;
+    batteryVoltage = readBatteryVoltage();  // in HeltecV4.h
     lastBatteryCheck = millis();
 }
 
@@ -674,17 +603,8 @@ void checkSerialCommands()
 
 void setupOLED()
 {
-    // the oled gets its power from Vext, which is on when the pin is LOW
-    pinMode(VEXT_PIN, OUTPUT);
-    digitalWrite(VEXT_PIN, LOW);
-    delay(50);
-
-    // reset pulse for the oled
-    pinMode(OLED_RESET_PIN, OUTPUT);
-    digitalWrite(OLED_RESET_PIN, LOW);
-    delay(20);
-    digitalWrite(OLED_RESET_PIN, HIGH);
-    delay(20);
+    // turn on oled power (Vext) and reset it, in HeltecV4.h
+    powerOnOLED();
 
     display.init();
     display.flipScreenVertically();  // TODO: remove this if the text shows up upside down
@@ -712,8 +632,6 @@ void setup()
     pinMode(SOS_PIN, INPUT_PULLUP);
     pinMode(LED_PIN, OUTPUT);
     digitalWrite(LED_PIN, LOW);
-    pinMode(ADC_CTRL_PIN, OUTPUT);
-    digitalWrite(ADC_CTRL_PIN, LOW);
 
     setupOLED();
     setupRadio();

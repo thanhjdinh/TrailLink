@@ -28,7 +28,7 @@ Packets are 5 bytes: type, sender ID, message code (0-4, or 99 for SOS), and a 2
 | Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (17/17) |
 | Two-device protocol | SIMULATED on PC |
 | Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
-| Real LoRa between two boards | PLANNED (first test in `docs/hardware-bringup.md`) |
+| Real LoRa between two boards | PLANNED (step-by-step in `docs/hardware-setup-guide.md`) |
 | Battery operation, enclosure | PLANNED |
 | Range and reliability | PLANNED, will be measured outdoors |
 
@@ -37,9 +37,11 @@ Packets are 5 bytes: type, sender ID, message code (0-4, or 99 for SOS), and a 2
 ```
 platformio.ini        board config (unitA / unitB environments)
 src/main.cpp          firmware for the Heltec boards
+src/bringup/          small hardware tests, one per bring-up step (step1 ... step9)
 include/Packet.h      packet format + preset messages (shared by firmware and sims)
+include/HeltecV4.h    board pins + radio front-end setup (set R2 / R8 here)
 sim/                  PC programs: packet tests, two-device simulation, first demo
-docs/                 report PDF, project review, bring-up + test plan
+docs/                 report PDF, project review, hardware setup guide + test tables
 ```
 
 ## Flash the boards
