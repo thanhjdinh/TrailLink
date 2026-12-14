@@ -117,7 +117,7 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 | Packet format, presets, encode/decode, PC tests | IMPLEMENTED, TESTED on PC (`sim/packet_tests.cpp`, 17/17) |
 | Two-device simulation through the same 5-byte encoding | SIMULATED (`sim/two_device_sim.cpp`) |
 | Full firmware: OLED, 3 buttons, SOS hold, LoRa TX/RX, received/SOS screens, battery voltage, serial test commands | IMPLEMENTED, compiles for ESP32-S3. **Not yet run on a board** |
-| Flash both boards, bring-up checklist (`docs/hardware-bringup.md`) | PLANNED (needs Thanh with the boards) |
+| Flash both boards, step-by-step bring-up (`docs/hardware-setup-guide.md`) | PLANNED (needs Thanh with the boards) |
 | Wire the 3 buttons | PLANNED |
 | Battery operation | PLANNED |
 | Enclosure | PLANNED |
