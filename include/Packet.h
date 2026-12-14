@@ -1,0 +1,111 @@
+// Packet.h
+// TrailLink packet format + preset messages
+// both the real firmware (src/main.cpp) and the pc simulations (sim/) use this file
+// so the boards and the simulations always agree on what each code means
+
+#ifndef PACKET_H
+#define PACKET_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+// the two kinds of packets
+// (ACK would be a third type if i get to that stretch goal)
+enum PacketType
+{
+    NORMAL_MESSAGE = 0,
+    SOS_MESSAGE = 1
+};
+
+// reserved code for sos so it never overlaps a preset
+const uint8_t SOS_CODE = 99;
+
+// preset messages, the index in this array is the message code
+const int NUM_PRESETS = 5;
+const char* const PRESET_MESSAGES[NUM_PRESETS] =
+{
+    "I'm OK",        // 0
+    "Need Help",     // 1
+    "Heading Back",  // 2
+    "Delayed",       // 3
+    "Stay Put"       // 4
+};
+
+// one traillink packet
+struct Packet
+{
+    uint8_t type;             // NORMAL_MESSAGE or SOS_MESSAGE
+    uint8_t senderID;         // which unit sent it (1 = A, 2 = B)
+    uint8_t messageCode;      // 0-4 for presets, 99 for sos
+    uint16_t sequenceNumber;  // counts up every time that unit sends
+};
+
+// on the air the packet is always exactly 5 bytes:
+//   byte 0  type
+//   byte 1  senderID
+//   byte 2  messageCode
+//   byte 3  sequenceNumber low byte
+//   byte 4  sequenceNumber high byte
+// i pack it by hand instead of sending the struct directly because the compiler
+// can add padding inside a struct, and then the two sides might not match
+const int PACKET_SIZE = 5;
+
+// (these are "inline" because the functions live in a header file)
+
+// turn a packet into bytes so the radio can send it
+inline void packetToBytes(Packet p, uint8_t bytes[PACKET_SIZE])
+{
+    bytes[0] = p.type;
+    bytes[1] = p.senderID;
+    bytes[2] = p.messageCode;
+    bytes[3] = p.sequenceNumber & 0xFF;         // low byte
+    bytes[4] = (p.sequenceNumber >> 8) & 0xFF;  // high byte
+}
+
+// turn received bytes back into a packet
+// returns false if the bytes don't look like a real traillink packet
+// (other lora devices on 915 mhz could send random stuff, so check everything)
+inline bool bytesToPacket(const uint8_t* bytes, size_t length, Packet& p)
+{
+    if (length != PACKET_SIZE)
+    {
+        return false;
+    }
+
+    p.type = bytes[0];
+    p.senderID = bytes[1];
+    p.messageCode = bytes[2];
+    p.sequenceNumber = bytes[3] | (bytes[4] << 8);
+
+    // normal packets must use a real preset code
+    if (p.type == NORMAL_MESSAGE && p.messageCode < NUM_PRESETS)
+    {
+        return true;
+    }
+
+    // sos packets must use the sos code
+    if (p.type == SOS_MESSAGE && p.messageCode == SOS_CODE)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+// message code -> text for the screen
+inline const char* getMessageText(uint8_t code)
+{
+    if (code == SOS_CODE)
+    {
+        return "SOS";
+    }
+
+    if (code < NUM_PRESETS)
+    {
+        return PRESET_MESSAGES[code];
+    }
+
+    return "Unknown";
+}
+
+#endif

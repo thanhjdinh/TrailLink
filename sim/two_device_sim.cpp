@@ -1,27 +1,22 @@
 #include <iostream>
 #include <string>
-#include "Packet.h"
+#include "../include/Packet.h"
 
-// preset messages for the first version of TrailLink
-std::string presetMessages[] = {
-    "I'm OK",
-    "Need Help",
-    "Heading Back",
-    "Delayed",
-    "Stay Put"
-};
+// pc simulation of two traillink units talking to each other
+// NO real lora here. the "radio" is just a byte array passed between functions,
+// but it uses the same packetToBytes / bytesToPacket as the real firmware
+//
+// build: g++ -std=c++17 -Wall -Wextra sim/two_device_sim.cpp -o sim/two_device_sim
 
-const int MESSAGE_COUNT = 5;
-
-// just enough information to represent one fake TrailLink device for Sprint 3
+// just enough information to represent one fake TrailLink device
 struct Device
 {
-    int id;
+    uint8_t id;
     int selectedMessage;
     int sequenceNumber;
 };
 
-std::string packetTypeToString(PacketType type)
+std::string packetTypeToString(uint8_t type)
 {
     if (type == SOS_MESSAGE)
     {
@@ -31,25 +26,10 @@ std::string packetTypeToString(PacketType type)
     return "NORMAL";
 }
 
-std::string getMessageText(int messageCode)
-{
-    if (messageCode == 99)
-    {
-        return "SOS";
-    }
-
-    if (messageCode < 0 || messageCode >= MESSAGE_COUNT)
-    {
-        return "Unknown Message";
-    }
-
-    return presetMessages[messageCode];
-}
-
 void showDevice(const Device& device)
 {
-    std::cout << "Device " << device.id << std::endl;
-    std::cout << "Selected message: " << presetMessages[device.selectedMessage] << std::endl;
+    std::cout << "Device " << (int)device.id << std::endl;
+    std::cout << "Selected message: " << PRESET_MESSAGES[device.selectedMessage] << std::endl;
     std::cout << "Next sequence: " << device.sequenceNumber << std::endl;
 }
 
@@ -58,13 +38,13 @@ void nextMessage(Device& device)
     // this acts like the NEXT button we will have later
     device.selectedMessage++;
 
-    if (device.selectedMessage >= MESSAGE_COUNT)
+    if (device.selectedMessage >= NUM_PRESETS)
     {
         device.selectedMessage = 0;
     }
 
-    std::cout << "Device " << device.id << " selected: "
-              << presetMessages[device.selectedMessage] << std::endl;
+    std::cout << "Device " << (int)device.id << " selected: "
+              << PRESET_MESSAGES[device.selectedMessage] << std::endl;
 }
 
 Packet makePacket(Device& sender, PacketType type)
@@ -77,11 +57,11 @@ Packet makePacket(Device& sender, PacketType type)
 
     if (type == SOS_MESSAGE)
     {
-        packet.messageCode = 99;
+        packet.messageCode = SOS_CODE;
     }
     else
     {
-        packet.messageCode = sender.selectedMessage;
+        packet.messageCode = (uint8_t)sender.selectedMessage;
     }
 
     sender.sequenceNumber++;
@@ -92,10 +72,10 @@ Packet makePacket(Device& sender, PacketType type)
 void receivePacket(const Device& receiver, const Packet& packet)
 {
     // later this data will come from the SX1262 radio instead of another function
-    std::cout << "\n----- DEVICE " << receiver.id << " RECEIVED -----" << std::endl;
-    std::cout << "From device: " << packet.senderID << std::endl;
+    std::cout << "\n----- DEVICE " << (int)receiver.id << " RECEIVED -----" << std::endl;
+    std::cout << "From device: " << (int)packet.senderID << std::endl;
     std::cout << "Type: " << packetTypeToString(packet.type) << std::endl;
-    std::cout << "Message code: " << packet.messageCode << std::endl;
+    std::cout << "Message code: " << (int)packet.messageCode << std::endl;
     std::cout << "Message: " << getMessageText(packet.messageCode) << std::endl;
     std::cout << "Sequence: " << packet.sequenceNumber << std::endl;
     std::cout << "--------------------------------\n" << std::endl;
@@ -105,19 +85,37 @@ void sendPacket(Device& sender, Device& receiver, PacketType type)
 {
     Packet packet = makePacket(sender, type);
 
-    std::cout << "\nDevice " << sender.id << " is sending..." << std::endl;
+    std::cout << "\nDevice " << (int)sender.id << " is sending..." << std::endl;
     std::cout << "Type: " << packetTypeToString(packet.type) << std::endl;
     std::cout << "Message: " << getMessageText(packet.messageCode) << std::endl;
     std::cout << "Sequence: " << packet.sequenceNumber << std::endl;
 
-    // sprint 3 is only software, so this directly passes the packet to the other device
-    // in sprint 4 this is where the real LoRa send function will go
-    receivePacket(receiver, packet);
+    // simulated radio link: turn the packet into the same 5 bytes the real board sends,
+    // then the receiver turns them back into a packet
+    uint8_t airBytes[PACKET_SIZE];
+    packetToBytes(packet, airBytes);
+
+    std::cout << "Bytes on the (simulated) air:";
+    for (int i = 0; i < PACKET_SIZE; i++)
+    {
+        std::cout << " " << (int)airBytes[i];
+    }
+    std::cout << std::endl;
+
+    Packet received;
+    if (bytesToPacket(airBytes, PACKET_SIZE, received))
+    {
+        receivePacket(receiver, received);
+    }
+    else
+    {
+        std::cout << "Receiver threw the packet out (not valid)" << std::endl;
+    }
 }
 
 void showMenu()
 {
-    std::cout << "\n========== TRAILLINK SPRINT 3 ==========" << std::endl;
+    std::cout << "\n========== TRAILLINK TWO-DEVICE SIM ==========" << std::endl;
     std::cout << "1. Device 1 - next message" << std::endl;
     std::cout << "2. Device 1 - send message to Device 2" << std::endl;
     std::cout << "3. Device 1 - send SOS to Device 2" << std::endl;
@@ -136,7 +134,7 @@ int main()
 
     int choice = -1;
 
-    std::cout << "TrailLink Sprint 3 software simulation" << std::endl;
+    std::cout << "TrailLink two-device software simulation" << std::endl;
     std::cout << "No real LoRa hardware is being used yet.\n" << std::endl;
 
     while (choice != 0)

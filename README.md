@@ -1,0 +1,65 @@
+# TrailLink
+
+Two handheld off-grid communicators that send preset messages and SOS alerts directly to each other over LoRa. They need no Wi-Fi, cellular service or internet.
+
+This is a senior computer engineering capstone (490A), built as a solo project by Thanh Dinh.
+
+## Hardware
+
+- 2x Heltec WiFi LoRa 32 **V4.3**, 915 MHz (ESP32-S3 + SX1262 LoRa + 0.96" 128x64 OLED)
+- 3 push buttons per unit: NEXT (GPIO4), SEND (GPIO6), SOS (GPIO47), each wired to GND
+- 1-cell LiPo battery per unit
+- Prototype protective enclosure (not waterproof)
+
+## How it works
+
+- **NEXT** cycles through: I'm OK, Need Help, Heading Back, Delayed, Stay Put
+- **SEND** transmits the selected message over LoRa
+- **SOS**: hold it for 2 seconds to send an emergency packet (a short tap cancels)
+- The other unit shows the message, which unit sent it, and the RSSI
+- A received SOS stays on screen with a blinking LED until a button is pressed
+
+Packets are 5 bytes: type, sender ID, message code (0-4, or 99 for SOS), and a 2-byte sequence number. See `include/Packet.h`.
+
+## Status
+
+| Feature | Status |
+|---------|--------|
+| Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (17/17) |
+| Two-device protocol | SIMULATED on PC |
+| Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
+| Real LoRa between two boards | PLANNED (first test in `docs/hardware-bringup.md`) |
+| Battery operation, enclosure | PLANNED |
+| Range and reliability | PLANNED, will be measured outdoors |
+
+## Repo layout
+
+```
+platformio.ini        board config (unitA / unitB environments)
+src/main.cpp          firmware for the Heltec boards
+include/Packet.h      packet format + preset messages (shared by firmware and sims)
+sim/                  PC programs: packet tests, two-device simulation, first demo
+docs/                 report PDF, project review, bring-up + test plan
+```
+
+## Flash the boards
+
+Open the folder in VS Code with PlatformIO, then:
+
+```
+pio run -e unitA -t upload     # board A
+pio run -e unitB -t upload     # board B
+pio device monitor             # serial monitor, 115200 baud
+```
+
+Serial commands for testing: `n` NEXT, `s` SEND, `o` SOS, `t` send 20 test packets, `c` show counters.
+
+## Run the PC tests and simulation
+
+```
+g++ -std=c++17 -Wall -Wextra sim/packet_tests.cpp -o sim/packet_tests
+./sim/packet_tests
+
+g++ -std=c++17 -Wall -Wextra sim/two_device_sim.cpp -o sim/two_device_sim
+./sim/two_device_sim
+```

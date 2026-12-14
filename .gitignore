@@ -1,0 +1,16 @@
+# platformio build output
+.pio/
+.vscode/.browse*
+.vscode/ipch
+
+# compiled pc simulations
+*.exe
+*.o
+*.out
+sim/two_device_sim
+sim/demo1
+sim/packet_tests
+
+# os junk
+.DS_Store
+Thumbs.db

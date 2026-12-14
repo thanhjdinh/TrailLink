@@ -1,3 +1,6 @@
+// early first demo (kept for history). the preset list here is the old one,
+// the current list and packet format are in include/Packet.h
+
 #include <iostream>
 #include <string>
 
