@@ -483,39 +483,53 @@ Same program on both boards; only `DEVICE_ID` differs (set by the environment). 
 
 ---
 
-## Part 7: Real TrailLink firmware (packet + SOS)
+## Part 7: Real TrailLink firmware (packet, delivery confirm, SOS, range test)
 
 Upload **unitA** to board 1 and **unitB** to board 2 (`src/main.cpp`).
 
 ### 7.1 The packet
 
 ```
-byte 0  type            0 = NORMAL, 1 = SOS
+byte 0  type            0 = NORMAL, 1 = SOS, 2 = ACK, 3 = PING
 byte 1  senderID        1 = A, 2 = B
-byte 2  messageCode     0-4 preset, 99 = SOS
+byte 2  messageCode     0-4 preset, 99 = SOS (PING uses 0)
 byte 3  sequence (low byte)
 byte 4  sequence (high byte)
 ```
 
-Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, but it changes length and needs parsing (splitting on commas, converting to numbers, handling junk). Fixed bytes are shorter (less airtime), and the receiver can reject anything that isn't exactly 5 bytes with valid values. `packetToBytes()` and `bytesToPacket()` in `Packet.h` are each about 10 lines, and `sim/packet_tests.cpp` tests them on the PC (17/17 pass). The struct isn't sent directly because the compiler can add hidden padding bytes inside a struct.
+**ACK (delivery confirm):** when a unit receives a NORMAL, SOS or PING packet, it automatically sends back an ACK with the **same message code and sequence number**. The sender matches the sequence number to know exactly which packet got through. ACKs are never ACKed (no loops). "Delivered" means the other unit's **radio** got it, not that a person read it.
 
-### 7.2 What to test
+Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, but it changes length and needs parsing (splitting on commas, converting to numbers, handling junk). Fixed bytes are shorter (less airtime), and the receiver can reject anything that isn't exactly 5 bytes with valid values. `packetToBytes()` and `bytesToPacket()` in `Packet.h` are each about 10 lines, and `sim/packet_tests.cpp` tests them on the PC (22/22 pass). The struct isn't sent directly because the compiler can add hidden padding bytes inside a struct.
+
+### 7.2 How the three added features work
+
+| Feature | How it works | Timing |
+|---------|--------------|--------|
+| Delivery confirm | after SEND the screen shows `SENT / waiting for reply...`, then `DELIVERED` if the ACK comes back, or `NO REPLY` if it doesn't. No automatic retry; press SEND again | waits up to 3 s |
+| Repeating SOS | hold SOS 2 s: `SOS SENDING`. It resends every 30 s (each try gets a new sequence number) until an ACK comes back, then shows `SOS REACHED UNIT B`. Hold SOS 2 s again to cancel. NEXT and SEND are ignored while SOS is active | 30 s between tries, no limit |
+| Range test | **hold NEXT 3 s** (or type `r`). This unit sends a PING every 3 s and counts the ACKs: `RANGE TEST (pinging) 17/20 85%`, plus RSSI/SNR of the replies. The other unit switches to `RANGE TEST (replying)` by itself and shows how many pings it heard out of how many were sent (worked out from the gap in sequence numbers) plus RSSI/SNR. Press any button on the pinging unit to stop | ping every 3 s; the replying screen goes home 10 s after the last ping |
+
+### 7.3 What to test
 
 | # | Do this | Expected | Result |
 |---|---------|----------|--------|
 | F1 | Power both | startup screen, then home: `TRAILLINK Unit A`, selected message, `Radio: Ready` | |
 | F2 | NEXT on A | message changes, wraps after Stay Put | |
-| F3 | SEND on A | A shows `SENT`. B shows `FROM UNIT A` + message + RSSI, then home with `Last: A ...` | |
+| F3 | SEND on A | A: `SENT`, then `DELIVERED` within a second or two. B: `FROM UNIT A` + message + RSSI, then home with `Last: A ...` | |
 | F4 | SEND on B | same, reversed | |
-| F5 | Tap SOS on A | `HOLD FOR SOS`, then home. **Nothing sent** | |
-| F6 | Hold SOS on A 2 s | A: `SOS SENT`. B: `!! SOS !!` / `FROM UNIT A`, LED blinking, stays until a button is pressed | |
-| F7 | Press any button on B | alert clears. That press does nothing else | |
-| F8 | Normal message to B while SOS is on screen | SOS stays on screen (logged in serial) | |
+| F5 | Unplug B, SEND on A | A: `SENT`, then `NO REPLY` after about 3 s | |
+| F6 | Tap SOS on A | `HOLD FOR SOS`, then home. **Nothing sent** | |
+| F7 | Hold SOS on A 2 s | A: `SOS SENDING`, then `SOS REACHED UNIT B`. B: `!! SOS !!` / `FROM UNIT A`, LED blinking, stays until a button is pressed | |
+| F8 | Press any button on B | alert clears. That press does nothing else | |
+| F9 | Unplug B, hold SOS on A | A: `SOS SENDING`, `try 1`, countdown to 30 s, then `try 2`... Plug B back in: next try gets `SOS REACHED UNIT B` | |
+| F10 | SOS running on A, hold SOS 2 s | `CANCEL SOS?`, then home. No more tries in serial | |
+| F11 | Hold NEXT 3 s on A | A: `RANGE TEST (pinging)` and the count goes up every 3 s. B: `RANGE TEST (replying)` | |
+| F12 | Press any button on A | range test stops. Serial prints the final score. B goes home about 10 s later | |
 
-Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS, `t` 20 test packets 2 s apart, `c` counters.
+Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` counters.
 
 **CHECKPOINT 7**
-- [ ] F1-F8 pass on both units
+- [ ] F1-F12 pass on both units
 
 ---
 
@@ -573,29 +587,31 @@ Both units are wired **identically**. The only difference is the firmware enviro
 | Antenna | LoRa IPEX | LoRa IPEX |
 | Battery | SH1.25 battery socket, polarity checked | same |
 
-### 9.1 Reliability test
+### 9.1 Reliability test (uses range test mode)
 
-1. Plug the **sender** into a laptop with the Serial Monitor open.
-2. Type `t`. It sends 20 packets, 2 s apart.
-3. On the receiver, count the `RX` lines or type `c`. The sequence numbers show exactly which packets were missed.
+1. Start range test mode on one unit (hold NEXT 3 s). Let it run for **20 pings** (about 1 minute), then press a button to stop.
+2. Write down both screens: the pinging unit's `replies / pings` and the replying unit's `heard / sent`, plus the RSSI and SNR on each.
+3. For a full log, keep the pinging unit plugged into a laptop. Every reply prints a line `PONG,sequence,rssi,snr` (paste into a spreadsheet). All other traffic prints `TX,type,sequence,code,text` and `RX,type,from,sequence,code,text,rssi,snr`.
 
-Serial log format (paste into a spreadsheet): sender `TX,sequence,code,text`; receiver `RX,from,sequence,code,text,rssi,snr`.
+A ping only counts as answered if the PING made it there **and** the ACK made it back, so the pinging unit's % is the round-trip success. The replying unit's % is one-way (pings heard).
 
-| Location / conditions | Distance | Sent | Received | Success % | Avg RSSI | Avg SNR |
-|-----------------------|----------|------|----------|-----------|----------|---------|
-| Bench (indoors) | ~1-2 m | 20 | | | | |
-| | | 20 | | | | |
+| Location / conditions | Distance | Pings sent | Replies (round trip) | Round-trip % | Pings heard (one way) | RSSI at pinger | RSSI at replier |
+|-----------------------|----------|-----------|----------------------|--------------|-----------------------|----------------|-----------------|
+| Bench (indoors) | ~1-2 m | 20 | | | | | |
+| | | 20 | | | | | |
 
 ### 9.2 Outdoor range test
 
 Keep increasing the distance until the success rate drops off or you run out of space. Write down line of sight, terrain and how high each unit was held.
 
-| Distance | Line of sight? | Sent | Received | Success % | Avg RSSI | Notes |
-|----------|----------------|------|----------|-----------|----------|-------|
-| | | 20 | | | | |
-| | | 20 | | | | |
-| | | 20 | | | | |
-| | | 20 | | | | |
+Use range test mode the same way as 9.1: walk out with one unit, stop, let 20 pings run, read both screens, move further.
+
+| Distance | Line of sight? | Pings sent | Replies | Round-trip % | Pings heard | RSSI (pinger / replier) | Notes |
+|----------|----------------|-----------|---------|--------------|-------------|-------------------------|-------|
+| | | 20 | | | | | |
+| | | 20 | | | | | |
+| | | 20 | | | | | |
+| | | 20 | | | | | |
 
 The report's range claim (DS1 target: >= 500 m at >= 90%) comes only from this table.
 

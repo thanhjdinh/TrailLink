@@ -4,7 +4,14 @@
 // what it does:
 //   NEXT button   -> move to the next preset message
 //   SEND button   -> send the selected message over lora
+//                    the other unit replies automatically (ACK), so the screen shows
+//                    "DELIVERED" or "NO REPLY"
 //   SOS button    -> hold for 2 seconds to send an sos
+//                    the sos repeats every 30 s until the other unit acknowledges it
+//                    hold SOS again for 2 s to cancel it
+//   hold NEXT 3 s -> range test mode: sends a ping every 3 s, the other unit replies,
+//                    both screens show the live success rate and signal strength
+//                    press any button to stop
 //   any received message shows up on the oled with who sent it
 //   a received sos stays on screen (and the led blinks) until a button is pressed
 //
@@ -12,9 +19,8 @@
 // (set in platformio.ini, unitA = 1 and unitB = 2)
 //
 // serial monitor commands (115200 baud), handy before the buttons are wired:
-//   n = NEXT   s = SEND   o = SOS (no hold needed)
-//   t = send 20 test packets 2 seconds apart (for range / reliability testing)
-//   c = print sent / received counters
+//   n = NEXT   s = SEND   o = SOS (no hold needed)   r = start / stop range test
+//   c = print counters
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -44,8 +50,13 @@ const int LORA_PREAMBLE = 8;
 // ---------------- timing ----------------
 
 const unsigned long DEBOUNCE_MS = 30;
-const unsigned long SOS_HOLD_MS = 2000;       // hold sos this long to send
-const unsigned long MESSAGE_SCREEN_MS = 4000; // how long sent / received screens stay up
+const unsigned long SOS_HOLD_MS = 2000;        // hold sos this long to send (or cancel)
+const unsigned long RANGE_HOLD_MS = 3000;      // hold NEXT this long for range test mode
+const unsigned long MESSAGE_SCREEN_MS = 4000;  // how long sent / received screens stay up
+const unsigned long ACK_TIMEOUT_MS = 3000;     // give up waiting for an ack after this
+const unsigned long SOS_REPEAT_MS = 30000;     // resend an un-acked sos this often
+const unsigned long PING_INTERVAL_MS = 3000;   // range test ping rate
+const unsigned long RANGE_IDLE_MS = 10000;     // replying side leaves the range screen after this
 const unsigned long BATTERY_CHECK_MS = 30000;
 
 // ---------------- objects ----------------
@@ -64,23 +75,62 @@ bool radioReady = false;
 enum ScreenMode
 {
     SCREEN_HOME,
-    SCREEN_SENT,
+    SCREEN_SENT,          // normal message sent, shows waiting / delivered / no reply
     SCREEN_RECEIVED,
-    SCREEN_SOS_HOLD,
-    SCREEN_SOS_ALERT
+    SCREEN_SOS_HOLD,      // sos button is being held
+    SCREEN_SOS_SENDING,   // my sos is active and repeating
+    SCREEN_SOS_ALERT,     // the other unit sent an sos
+    SCREEN_RANGE_PING,    // i'm running the range test
+    SCREEN_RANGE_REPLY    // the other unit is running the range test, i'm replying
 };
 ScreenMode screenMode = SCREEN_HOME;
 unsigned long screenStartTime = 0;
 
-// last thing we sent (for the sent screen)
-Packet lastSent;
-bool lastSendOK = false;
+// what happened to the last thing i sent
+enum SendStatus
+{
+    STATUS_WAITING,
+    STATUS_DELIVERED,
+    STATUS_NO_REPLY,
+    STATUS_FAILED
+};
 
-// last thing we received
+// last normal message i sent
+Packet lastSent;
+SendStatus sendStatus = STATUS_WAITING;
+bool waitingForAck = false;       // true until the ack comes back or times out
+unsigned long sendTime = 0;
+
+// my sos
+bool sosActive = false;           // repeating until acknowledged or cancelled
+bool sosAcked = false;
+uint16_t sosSequence = 0;         // sequence number of the latest sos transmission
+int sosAttempts = 0;
+unsigned long sosLastSendTime = 0;
+
+// last thing received
 Packet lastReceived;
 bool haveReceived = false;
 float lastRSSI = 0;
 float lastSNR = 0;
+
+// range test, my side (pinging)
+bool rangeTestActive = false;
+uint16_t lastPingSequence = 0;
+unsigned long lastPingTime = 0;
+int pingsSent = 0;
+int pingRepliesReceived = 0;
+float lastPingReplyRSSI = 0;
+float lastPingReplySNR = 0;
+
+// range test, other side (replying)
+int pingsHeard = 0;
+uint16_t firstPingSequenceHeard = 0;
+uint16_t lastPingSequenceHeard = 0;
+float lastPingRSSI = 0;
+float lastPingSNR = 0;
+uint8_t pingSenderID = 0;
+unsigned long lastPingHeardTime = 0;
 
 // counters for the reliability tests
 unsigned long packetsSent = 0;
@@ -150,6 +200,11 @@ void readButtons()
     updateButton(sosButton);
 }
 
+bool anyButtonJustPressed()
+{
+    return nextButton.justPressed || sendButton.justPressed || sosButton.justPressed;
+}
+
 // ---------------- small helpers ----------------
 
 // 1 -> 'A', 2 -> 'B'
@@ -160,6 +215,16 @@ char unitLetter(uint8_t id)
         return 'A' + (id - 1);
     }
     return '?';
+}
+
+// whole-number percent, and no dividing by zero
+int percent(int part, int whole)
+{
+    if (whole <= 0)
+    {
+        return 0;
+    }
+    return (part * 100) / whole;
 }
 
 // ---------------- screen ----------------
@@ -210,24 +275,34 @@ void drawSentScreen()
     display.setTextAlignment(TEXT_ALIGN_LEFT);
     display.setFont(ArialMT_Plain_16);
 
-    if (!lastSendOK)
+    switch (sendStatus)
     {
-        display.drawString(0, 0, "SEND FAILED");
-    }
-    else if (lastSent.type == SOS_MESSAGE)
-    {
-        display.drawString(0, 0, "SOS SENT");
-    }
-    else
-    {
-        display.drawString(0, 0, "SENT");
+        case STATUS_WAITING:
+            display.drawString(0, 0, "SENT");
+            break;
+        case STATUS_DELIVERED:
+            display.drawString(0, 0, "DELIVERED");
+            break;
+        case STATUS_NO_REPLY:
+            display.drawString(0, 0, "NO REPLY");
+            break;
+        case STATUS_FAILED:
+            display.drawString(0, 0, "SEND FAILED");
+            break;
     }
 
     display.setFont(ArialMT_Plain_10);
     display.drawString(0, 22, getMessageText(lastSent.messageCode));
     display.drawString(0, 36, "Seq #" + String(lastSent.sequenceNumber));
-    // "sent" only means it went out, there's no ack yet so it doesn't mean delivered
-    display.drawString(0, 50, "(no delivery confirm)");
+
+    if (sendStatus == STATUS_WAITING)
+    {
+        display.drawString(0, 50, "waiting for reply...");
+    }
+    else if (sendStatus == STATUS_NO_REPLY)
+    {
+        display.drawString(0, 50, "press SEND to retry");
+    }
     display.display();
 }
 
@@ -252,9 +327,52 @@ void drawSOSHoldScreen()
     display.clear();
     display.setTextAlignment(TEXT_ALIGN_CENTER);
     display.setFont(ArialMT_Plain_16);
-    display.drawString(64, 10, "HOLD FOR SOS");
-    display.setFont(ArialMT_Plain_10);
-    display.drawString(64, 40, "release to cancel");
+
+    if (sosActive)
+    {
+        display.drawString(64, 10, "CANCEL SOS?");
+        display.setFont(ArialMT_Plain_10);
+        display.drawString(64, 40, "keep holding to cancel");
+    }
+    else
+    {
+        display.drawString(64, 10, "HOLD FOR SOS");
+        display.setFont(ArialMT_Plain_10);
+        display.drawString(64, 40, "release to cancel");
+    }
+    display.display();
+}
+
+void drawSOSSendingScreen()
+{
+    display.clear();
+    display.setTextAlignment(TEXT_ALIGN_CENTER);
+    display.setFont(ArialMT_Plain_16);
+
+    if (sosAcked)
+    {
+        // the ack only proves the other unit's radio got it, not that a person saw it
+        display.drawString(64, 0, "SOS REACHED");
+        display.drawString(64, 18, "UNIT " + String(unitLetter(myDeviceID == 1 ? 2 : 1)));
+        display.setFont(ArialMT_Plain_10);
+        display.drawString(64, 40, "after " + String(sosAttempts) + " tries");
+        display.drawString(64, 52, "press any button");
+    }
+    else
+    {
+        display.drawString(64, 0, "SOS SENDING");
+        display.setFont(ArialMT_Plain_10);
+        display.drawString(64, 20, "try " + String(sosAttempts) + ", no reply yet");
+
+        unsigned long sinceLast = millis() - sosLastSendTime;
+        int secondsLeft = 0;
+        if (sinceLast < SOS_REPEAT_MS)
+        {
+            secondsLeft = (SOS_REPEAT_MS - sinceLast) / 1000;
+        }
+        display.drawString(64, 34, "resend in " + String(secondsLeft) + " s");
+        display.drawString(64, 48, "hold SOS to cancel");
+    }
     display.display();
 }
 
@@ -277,6 +395,51 @@ void drawSOSAlertScreen()
     display.display();
 }
 
+void drawRangePingScreen()
+{
+    display.clear();
+    display.setTextAlignment(TEXT_ALIGN_LEFT);
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(0, 0, "RANGE TEST (pinging)");
+
+    display.setFont(ArialMT_Plain_16);
+    display.drawString(0, 12, String(pingRepliesReceived) + "/" + String(pingsSent) + "  " +
+                       String(percent(pingRepliesReceived, pingsSent)) + "%");
+
+    display.setFont(ArialMT_Plain_10);
+    if (pingRepliesReceived > 0)
+    {
+        display.drawString(0, 32, "RSSI " + String(lastPingReplyRSSI, 0) + "  SNR " + String(lastPingReplySNR, 1));
+    }
+    else
+    {
+        display.drawString(0, 32, "no replies yet");
+    }
+    display.drawString(0, 50, "any button = stop");
+    display.display();
+}
+
+void drawRangeReplyScreen()
+{
+    // the other unit numbers its pings, so the gap between the first and last
+    // sequence number tells me how many it sent while i was listening
+    int expected = (uint16_t)(lastPingSequenceHeard - firstPingSequenceHeard) + 1;
+
+    display.clear();
+    display.setTextAlignment(TEXT_ALIGN_LEFT);
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(0, 0, "RANGE TEST (replying)");
+
+    display.setFont(ArialMT_Plain_16);
+    display.drawString(0, 12, String(pingsHeard) + "/" + String(expected) + "  " +
+                       String(percent(pingsHeard, expected)) + "%");
+
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(0, 32, "RSSI " + String(lastPingRSSI, 0) + "  SNR " + String(lastPingSNR, 1));
+    display.drawString(0, 50, "from unit " + String(unitLetter(pingSenderID)));
+    display.display();
+}
+
 // redraw whatever screen we are on
 void updateOLED()
 {
@@ -294,8 +457,17 @@ void updateOLED()
         case SCREEN_SOS_HOLD:
             drawSOSHoldScreen();
             break;
+        case SCREEN_SOS_SENDING:
+            drawSOSSendingScreen();
+            break;
         case SCREEN_SOS_ALERT:
             drawSOSAlertScreen();
+            break;
+        case SCREEN_RANGE_PING:
+            drawRangePingScreen();
+            break;
+        case SCREEN_RANGE_REPLY:
+            drawRangeReplyScreen();
             break;
     }
 }
@@ -308,16 +480,47 @@ void changeScreen(ScreenMode mode)
     updateOLED();
 }
 
+// what screen to go back to when nothing special is happening
+void goHome()
+{
+    if (sosActive)
+    {
+        changeScreen(SCREEN_SOS_SENDING);
+    }
+    else if (rangeTestActive)
+    {
+        changeScreen(SCREEN_RANGE_PING);
+    }
+    else
+    {
+        changeScreen(SCREEN_HOME);
+    }
+}
+
 // sent / received screens go back home by themselves after a few seconds
 // the sos alert does NOT, someone has to press a button
 void checkScreenTimeout()
 {
-    if (screenMode == SCREEN_SENT || screenMode == SCREEN_RECEIVED)
+    if (screenMode == SCREEN_SENT && sendStatus != STATUS_WAITING)
     {
         if (millis() - screenStartTime > MESSAGE_SCREEN_MS)
         {
-            changeScreen(SCREEN_HOME);
+            goHome();
         }
+    }
+
+    if (screenMode == SCREEN_RECEIVED)
+    {
+        if (millis() - screenStartTime > MESSAGE_SCREEN_MS)
+        {
+            goHome();
+        }
+    }
+
+    // the other unit stopped pinging
+    if (screenMode == SCREEN_RANGE_REPLY && millis() - lastPingHeardTime > RANGE_IDLE_MS)
+    {
+        goHome();
     }
 }
 
@@ -364,23 +567,13 @@ void setupRadio()
 
 // ---------------- sending ----------------
 
-Packet buildNormalPacket()
+// every packet i start (normal, sos, ping) gets the next sequence number
+Packet buildPacket(uint8_t type, uint8_t code)
 {
     Packet p;
-    p.type = NORMAL_MESSAGE;
+    p.type = type;
     p.senderID = myDeviceID;
-    p.messageCode = (uint8_t)selectedIndex;
-    p.sequenceNumber = sequenceCounter;
-    sequenceCounter++;
-    return p;
-}
-
-Packet buildSOSPacket()
-{
-    Packet p;
-    p.type = SOS_MESSAGE;
-    p.senderID = myDeviceID;
-    p.messageCode = SOS_CODE;
+    p.messageCode = code;
     p.sequenceNumber = sequenceCounter;
     sequenceCounter++;
     return p;
@@ -411,8 +604,8 @@ bool sendLoRaMessage(Packet p)
     if (state == RADIOLIB_ERR_NONE)
     {
         packetsSent++;
-        // log line for test records: TX,seq,code,text
-        Serial.printf("TX,%u,%u,%s\n", p.sequenceNumber, p.messageCode, getMessageText(p.messageCode));
+        // log line for test records: TX,type,seq,code,text
+        Serial.printf("TX,%u,%u,%u,%s\n", p.type, p.sequenceNumber, p.messageCode, getMessageText(p.messageCode));
         return true;
     }
 
@@ -420,14 +613,218 @@ bool sendLoRaMessage(Packet p)
     return false;
 }
 
-void sendAndShow(Packet p)
+// SEND button: send the selected preset and wait for the ack
+void sendSelectedMessage()
 {
-    lastSent = p;
-    lastSendOK = sendLoRaMessage(p);
+    lastSent = buildPacket(NORMAL_MESSAGE, (uint8_t)selectedIndex);
+
+    if (sendLoRaMessage(lastSent))
+    {
+        sendStatus = STATUS_WAITING;
+        waitingForAck = true;
+        sendTime = millis();
+    }
+    else
+    {
+        sendStatus = STATUS_FAILED;
+        waitingForAck = false;
+    }
     changeScreen(SCREEN_SENT);
 }
 
+// one sos transmission (the first one, and every repeat)
+void sendSOSOnce()
+{
+    Packet p = buildPacket(SOS_MESSAGE, SOS_CODE);
+    sosSequence = p.sequenceNumber;
+    sosAttempts++;
+    sosLastSendTime = millis();
+    sendLoRaMessage(p);
+}
+
+void startSOS()
+{
+    sosActive = true;
+    sosAcked = false;
+    sosAttempts = 0;
+    Serial.println("SOS started");
+    sendSOSOnce();
+    changeScreen(SCREEN_SOS_SENDING);
+}
+
+void cancelSOS()
+{
+    sosActive = false;
+    Serial.println("SOS cancelled by user");
+    changeScreen(SCREEN_HOME);
+}
+
+// keep resending the sos until it gets acknowledged
+void checkSOSRepeat()
+{
+    if (!sosActive || sosAcked)
+    {
+        return;
+    }
+
+    if (millis() - sosLastSendTime >= SOS_REPEAT_MS)
+    {
+        sendSOSOnce();
+    }
+
+    // refresh the countdown about once a second
+    static unsigned long lastDraw = 0;
+    if (screenMode == SCREEN_SOS_SENDING && millis() - lastDraw > 1000)
+    {
+        lastDraw = millis();
+        updateOLED();
+    }
+}
+
+// a normal message that never got an ack
+void checkAckTimeout()
+{
+    if (waitingForAck && millis() - sendTime > ACK_TIMEOUT_MS)
+    {
+        waitingForAck = false;
+        sendStatus = STATUS_NO_REPLY;
+        Serial.printf("NO REPLY for seq %u\n", lastSent.sequenceNumber);
+        if (screenMode == SCREEN_SENT)
+        {
+            changeScreen(SCREEN_SENT);
+        }
+    }
+}
+
+// automatic reply: copy their code + sequence number back to them
+void sendAck(Packet received)
+{
+    Packet ack;
+    ack.type = ACK_MESSAGE;
+    ack.senderID = myDeviceID;
+    ack.messageCode = received.messageCode;
+    ack.sequenceNumber = received.sequenceNumber;
+
+    delay(50);  // small gap so the other radio is back in receive mode
+    sendLoRaMessage(ack);
+}
+
+// ---------------- range test ----------------
+
+void startRangeTest()
+{
+    rangeTestActive = true;
+    pingsSent = 0;
+    pingRepliesReceived = 0;
+    lastPingTime = 0;
+    Serial.println("Range test started");
+    changeScreen(SCREEN_RANGE_PING);
+}
+
+void stopRangeTest()
+{
+    rangeTestActive = false;
+    Serial.printf("Range test stopped: %d of %d replies (%d%%)\n",
+                  pingRepliesReceived, pingsSent, percent(pingRepliesReceived, pingsSent));
+    goHome();
+}
+
+void checkRangeTest()
+{
+    if (!rangeTestActive)
+    {
+        return;
+    }
+
+    if (lastPingTime == 0 || millis() - lastPingTime >= PING_INTERVAL_MS)
+    {
+        Packet ping = buildPacket(PING_MESSAGE, 0);
+        lastPingSequence = ping.sequenceNumber;
+        lastPingTime = millis();
+        if (sendLoRaMessage(ping))
+        {
+            pingsSent++;
+        }
+        if (screenMode == SCREEN_RANGE_PING)
+        {
+            updateOLED();
+        }
+    }
+}
+
 // ---------------- receiving ----------------
+
+void handleAck(Packet p)
+{
+    // ack for the normal message i'm waiting on
+    if (waitingForAck && p.sequenceNumber == lastSent.sequenceNumber)
+    {
+        waitingForAck = false;
+        sendStatus = STATUS_DELIVERED;
+        Serial.printf("DELIVERED seq %u\n", p.sequenceNumber);
+        if (screenMode == SCREEN_SENT)
+        {
+            changeScreen(SCREEN_SENT);
+        }
+        return;
+    }
+
+    // ack for my sos (any of the repeats counts)
+    if (sosActive && !sosAcked && p.messageCode == SOS_CODE)
+    {
+        sosAcked = true;
+        sosActive = false;
+        Serial.printf("SOS ACKNOWLEDGED after %d tries\n", sosAttempts);
+        changeScreen(SCREEN_SOS_SENDING);
+        return;
+    }
+
+    // ack for a range test ping
+    if (rangeTestActive && p.sequenceNumber == lastPingSequence)
+    {
+        pingRepliesReceived++;
+        lastPingReplyRSSI = lastRSSI;
+        lastPingReplySNR = lastSNR;
+        // log line for range test records: PONG,seq,rssi,snr
+        Serial.printf("PONG,%u,%.1f,%.1f\n", p.sequenceNumber, lastRSSI, lastSNR);
+        if (screenMode == SCREEN_RANGE_PING)
+        {
+            updateOLED();
+        }
+    }
+}
+
+void handlePing(Packet p)
+{
+    // a gap of more than RANGE_IDLE_MS means a new test started, reset my numbers
+    if (pingsHeard == 0 || millis() - lastPingHeardTime > RANGE_IDLE_MS)
+    {
+        pingsHeard = 0;
+        firstPingSequenceHeard = p.sequenceNumber;
+    }
+
+    pingsHeard++;
+    lastPingSequenceHeard = p.sequenceNumber;
+    lastPingRSSI = lastRSSI;
+    lastPingSNR = lastSNR;
+    pingSenderID = p.senderID;
+    lastPingHeardTime = millis();
+
+    sendAck(p);
+
+    // don't cover up an sos
+    if (screenMode != SCREEN_SOS_ALERT)
+    {
+        if (screenMode == SCREEN_RANGE_REPLY)
+        {
+            updateOLED();
+        }
+        else
+        {
+            changeScreen(SCREEN_RANGE_REPLY);
+        }
+    }
+}
 
 void receiveLoRaMessage()
 {
@@ -460,15 +857,30 @@ void receiveLoRaMessage()
         return;
     }
 
-    lastReceived = p;
-    haveReceived = true;
     lastRSSI = radio.getRSSI();
     lastSNR = radio.getSNR();
     packetsReceived++;
 
-    // log line for test records: RX,from,seq,code,text,rssi,snr
-    Serial.printf("RX,%u,%u,%u,%s,%.1f,%.1f\n", p.senderID, p.sequenceNumber, p.messageCode,
+    // log line for test records: RX,type,from,seq,code,text,rssi,snr
+    Serial.printf("RX,%u,%u,%u,%u,%s,%.1f,%.1f\n", p.type, p.senderID, p.sequenceNumber, p.messageCode,
                   getMessageText(p.messageCode), lastRSSI, lastSNR);
+
+    if (p.type == ACK_MESSAGE)
+    {
+        handleAck(p);
+        return;
+    }
+
+    if (p.type == PING_MESSAGE)
+    {
+        handlePing(p);
+        return;
+    }
+
+    // normal or sos: remember it, reply with an ack, show it
+    lastReceived = p;
+    haveReceived = true;
+    sendAck(p);
 
     if (p.type == SOS_MESSAGE)
     {
@@ -499,44 +911,89 @@ void handleButtons()
     // if an sos alert is up, the first press of any button just clears it
     if (screenMode == SCREEN_SOS_ALERT)
     {
-        if (nextButton.justPressed || sendButton.justPressed || sosButton.justPressed)
+        if (anyButtonJustPressed())
         {
-            sosButton.holdUsed = true;  // so this press can't also start an sos
-            changeScreen(SCREEN_HOME);
+            sosButton.holdUsed = true;    // so this press can't also start an sos
+            nextButton.holdUsed = true;   // or the range test
+            goHome();
         }
         return;
     }
 
+    // "sos reached" screen: any button goes back home
+    if (screenMode == SCREEN_SOS_SENDING && sosAcked)
+    {
+        if (anyButtonJustPressed())
+        {
+            sosAcked = false;
+            sosButton.holdUsed = true;
+            nextButton.holdUsed = true;
+            goHome();
+        }
+        return;
+    }
+
+    // range test running: any button stops it
+    if (rangeTestActive)
+    {
+        if (anyButtonJustPressed())
+        {
+            sosButton.holdUsed = true;
+            nextButton.holdUsed = true;
+            stopRangeTest();
+        }
+        return;
+    }
+
+    // ---- sos button: hold 2 s to start, or hold 2 s to cancel one that's running ----
+    if (sosButton.justPressed && !sosButton.holdUsed)
+    {
+        changeScreen(SCREEN_SOS_HOLD);
+    }
+
+    if (sosButton.isDown && !sosButton.holdUsed && millis() - sosButton.pressStartTime >= SOS_HOLD_MS)
+    {
+        sosButton.holdUsed = true;
+        if (sosActive)
+        {
+            cancelSOS();
+        }
+        else
+        {
+            startSOS();
+        }
+    }
+
+    // let go too early = nothing happens
+    if (sosButton.justReleased && screenMode == SCREEN_SOS_HOLD)
+    {
+        goHome();
+    }
+
+    // while an sos is running, NEXT and SEND do nothing
+    if (sosActive)
+    {
+        return;
+    }
+
+    // ---- next: tap = next message, hold 3 s = range test ----
     if (nextButton.justPressed)
     {
         nextMessage();
         changeScreen(SCREEN_HOME);
     }
 
+    if (nextButton.isDown && !nextButton.holdUsed && millis() - nextButton.pressStartTime >= RANGE_HOLD_MS)
+    {
+        nextButton.holdUsed = true;
+        selectedIndex = (selectedIndex + NUM_PRESETS - 1) % NUM_PRESETS;  // undo the tap's next-message step
+        startRangeTest();
+    }
+
+    // ---- send ----
     if (sendButton.justPressed)
     {
-        sendAndShow(buildNormalPacket());
-    }
-
-    // sos needs a 2 second hold so it doesn't go off by accident
-    if (sosButton.justPressed && !sosButton.holdUsed)
-    {
-        changeScreen(SCREEN_SOS_HOLD);
-    }
-
-    if (sosButton.isDown && !sosButton.holdUsed)
-    {
-        if (millis() - sosButton.pressStartTime >= SOS_HOLD_MS)
-        {
-            sosButton.holdUsed = true;
-            sendAndShow(buildSOSPacket());
-        }
-    }
-
-    // let go too early = cancel
-    if (sosButton.justReleased && screenMode == SCREEN_SOS_HOLD)
-    {
-        changeScreen(SCREEN_HOME);
+        sendSelectedMessage();
     }
 }
 
@@ -549,21 +1006,6 @@ void checkBattery()
 }
 
 // ---------------- serial commands ----------------
-
-void runTestBurst()
-{
-    const int TEST_COUNT = 20;
-    Serial.printf("Test burst: sending %d packets, 2 s apart\n", TEST_COUNT);
-
-    for (int i = 0; i < TEST_COUNT; i++)
-    {
-        sendAndShow(buildNormalPacket());
-        delay(2000);
-    }
-
-    Serial.printf("Test burst done. Total sent so far: %lu\n", packetsSent);
-    changeScreen(SCREEN_HOME);
-}
 
 void checkSerialCommands()
 {
@@ -582,20 +1024,35 @@ void checkSerialCommands()
     }
     else if (c == 's')
     {
-        sendAndShow(buildNormalPacket());
+        sendSelectedMessage();
     }
     else if (c == 'o')
     {
-        sendAndShow(buildSOSPacket());
+        if (sosActive)
+        {
+            cancelSOS();
+        }
+        else
+        {
+            startSOS();
+        }
     }
-    else if (c == 't')
+    else if (c == 'r')
     {
-        runTestBurst();
+        if (rangeTestActive)
+        {
+            stopRangeTest();
+        }
+        else
+        {
+            startRangeTest();
+        }
     }
     else if (c == 'c')
     {
         Serial.printf("Unit %c  sent: %lu  received: %lu  last RSSI: %.1f dBm  battery: %.2f V\n",
                       unitLetter(myDeviceID), packetsSent, packetsReceived, lastRSSI, batteryVoltage);
+        Serial.printf("Range test: %d of %d pings answered\n", pingRepliesReceived, pingsSent);
     }
 }
 
@@ -651,6 +1108,9 @@ void loop()
         receiveLoRaMessage();
     }
 
+    checkAckTimeout();
+    checkSOSRepeat();
+    checkRangeTest();
     checkScreenTimeout();
     checkSerialCommands();
 

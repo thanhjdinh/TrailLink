@@ -22,6 +22,14 @@ std::string packetTypeToString(uint8_t type)
     {
         return "SOS";
     }
+    if (type == ACK_MESSAGE)
+    {
+        return "ACK";
+    }
+    if (type == PING_MESSAGE)
+    {
+        return "PING";
+    }
 
     return "NORMAL";
 }
@@ -81,7 +89,29 @@ void receivePacket(const Device& receiver, const Packet& packet)
     std::cout << "--------------------------------\n" << std::endl;
 }
 
-void sendPacket(Device& sender, Device& receiver, PacketType type)
+// the receiver's automatic reply goes back over the same fake link
+// (same rule as the firmware: copy the code + sequence number back)
+void sendAck(const Device& from, const Device& to, const Packet& original)
+{
+    Packet ack;
+    ack.type = ACK_MESSAGE;
+    ack.senderID = from.id;
+    ack.messageCode = original.messageCode;
+    ack.sequenceNumber = original.sequenceNumber;
+
+    uint8_t airBytes[PACKET_SIZE];
+    packetToBytes(ack, airBytes);
+
+    Packet got;
+    if (bytesToPacket(airBytes, PACKET_SIZE, got) && got.sequenceNumber == original.sequenceNumber)
+    {
+        std::cout << "Device " << (int)to.id << " got ACK for seq " << got.sequenceNumber
+                  << " from device " << (int)got.senderID << " -> DELIVERED" << std::endl;
+    }
+}
+
+// outOfRange = true pretends the packet never arrives, so no ack comes back
+void sendPacket(Device& sender, Device& receiver, PacketType type, bool outOfRange = false)
 {
     Packet packet = makePacket(sender, type);
 
@@ -102,10 +132,18 @@ void sendPacket(Device& sender, Device& receiver, PacketType type)
     }
     std::cout << std::endl;
 
+    if (outOfRange)
+    {
+        std::cout << "(simulated: Device " << (int)receiver.id << " is out of range, nothing arrives)" << std::endl;
+        std::cout << "Device " << (int)sender.id << " waited for an ACK -> NO REPLY" << std::endl;
+        return;
+    }
+
     Packet received;
     if (bytesToPacket(airBytes, PACKET_SIZE, received))
     {
         receivePacket(receiver, received);
+        sendAck(receiver, sender, received);
     }
     else
     {
@@ -123,6 +161,7 @@ void showMenu()
     std::cout << "5. Device 2 - send message to Device 1" << std::endl;
     std::cout << "6. Device 2 - send SOS to Device 1" << std::endl;
     std::cout << "7. Show both devices" << std::endl;
+    std::cout << "8. Device 1 - send to Device 2 while it's out of range" << std::endl;
     std::cout << "0. Exit" << std::endl;
     std::cout << "Choose: ";
 }
@@ -165,6 +204,10 @@ int main()
         else if (choice == 6)
         {
             sendPacket(device2, device1, SOS_MESSAGE);
+        }
+        else if (choice == 8)
+        {
+            sendPacket(device1, device2, NORMAL_MESSAGE, true);
         }
         else if (choice == 7)
         {

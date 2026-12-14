@@ -9,12 +9,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// the two kinds of packets
-// (ACK would be a third type if i get to that stretch goal)
+// kinds of packets
 enum PacketType
 {
-    NORMAL_MESSAGE = 0,
-    SOS_MESSAGE = 1
+    NORMAL_MESSAGE = 0,   // a preset message
+    SOS_MESSAGE = 1,      // emergency
+    ACK_MESSAGE = 2,      // automatic "i got it" reply
+    PING_MESSAGE = 3      // range test ping
 };
 
 // reserved code for sos so it never overlaps a preset
@@ -32,9 +33,15 @@ const char* const PRESET_MESSAGES[NUM_PRESETS] =
 };
 
 // one traillink packet
+// how the fields are used for each type:
+//   NORMAL  messageCode = 0-4, sequenceNumber = sender's counter
+//   SOS     messageCode = 99,  sequenceNumber = sender's counter
+//   PING    messageCode = 0,   sequenceNumber = sender's counter
+//   ACK     messageCode and sequenceNumber are COPIED from the packet being acknowledged,
+//           so the original sender knows exactly which packet got through
 struct Packet
 {
-    uint8_t type;             // NORMAL_MESSAGE or SOS_MESSAGE
+    uint8_t type;             // one of the PacketType values
     uint8_t senderID;         // which unit sent it (1 = A, 2 = B)
     uint8_t messageCode;      // 0-4 for presets, 99 for sos
     uint16_t sequenceNumber;  // counts up every time that unit sends
@@ -85,6 +92,18 @@ inline bool bytesToPacket(const uint8_t* bytes, size_t length, Packet& p)
 
     // sos packets must use the sos code
     if (p.type == SOS_MESSAGE && p.messageCode == SOS_CODE)
+    {
+        return true;
+    }
+
+    // pings always use code 0
+    if (p.type == PING_MESSAGE && p.messageCode == 0)
+    {
+        return true;
+    }
+
+    // acks copy the code of a normal, sos or ping packet
+    if (p.type == ACK_MESSAGE && (p.messageCode < NUM_PRESETS || p.messageCode == SOS_CODE))
     {
         return true;
     }

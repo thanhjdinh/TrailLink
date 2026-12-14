@@ -14,20 +14,22 @@ This is a senior computer engineering capstone (490A), built as a solo project b
 ## How it works
 
 - **NEXT** cycles through: I'm OK, Need Help, Heading Back, Delayed, Stay Put
-- **SEND** transmits the selected message over LoRa
-- **SOS**: hold it for 2 seconds to send an emergency packet (a short tap cancels)
+- **SEND** transmits the selected message over LoRa. The other unit replies automatically, so the sender shows **DELIVERED** or **NO REPLY**
+- **SOS**: hold it for 2 seconds to send an emergency packet (a short tap cancels). It repeats every 30 s until the other unit acknowledges it. Hold again to cancel
+- **Hold NEXT 3 s**: range test mode. Pings every 3 s, and both screens show live success % and signal strength
 - The other unit shows the message, which unit sent it, and the RSSI
 - A received SOS stays on screen with a blinking LED until a button is pressed
 
-Packets are 5 bytes: type, sender ID, message code (0-4, or 99 for SOS), and a 2-byte sequence number. See `include/Packet.h`.
+Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-4, or 99 for SOS), and a 2-byte sequence number. See `include/Packet.h`.
 
 ## Status
 
 | Feature | Status |
 |---------|--------|
-| Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (17/17) |
-| Two-device protocol | SIMULATED on PC |
+| Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (22/22) |
+| Two-device protocol incl. ACK | SIMULATED on PC |
 | Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
+| Delivery confirm (ACK), repeating SOS, range test mode | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Real LoRa between two boards | PLANNED (step-by-step in `docs/hardware-setup-guide.md`) |
 | Battery operation, enclosure | PLANNED |
 | Range and reliability | PLANNED, will be measured outdoors |
@@ -54,7 +56,7 @@ pio run -e unitB -t upload     # board B
 pio device monitor             # serial monitor, 115200 baud
 ```
 
-Serial commands for testing: `n` NEXT, `s` SEND, `o` SOS, `t` send 20 test packets, `c` show counters.
+Serial commands for testing: `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` show counters.
 
 ## Run the PC tests and simulation
 

@@ -114,7 +114,7 @@ int main()
     check(!bytesToPacket(bytes, 4, got), "rejects a packet that is too short");
     check(!bytesToPacket(bytes, 6, got), "rejects a packet that is too long");
 
-    uint8_t badType[PACKET_SIZE] = { 7, 1, 0, 0, 0 };
+    uint8_t badType[PACKET_SIZE] = { 7, 1, 0, 0, 0 };  // types only go up to 3
     check(!bytesToPacket(badType, PACKET_SIZE, got), "rejects an unknown packet type");
 
     uint8_t badCode[PACKET_SIZE] = { NORMAL_MESSAGE, 1, 9, 0, 0 };
@@ -125,6 +125,26 @@ int main()
 
     uint8_t normalWithSosCode[PACKET_SIZE] = { NORMAL_MESSAGE, 1, SOS_CODE, 0, 0 };
     check(!bytesToPacket(normalWithSosCode, PACKET_SIZE, got), "rejects a normal packet with code 99");
+
+    // ack and ping packets
+    Packet ackGot;
+    packetToBytes(makePacket(ACK_MESSAGE, 2, 3, 41), bytes);
+    ok = bytesToPacket(bytes, PACKET_SIZE, ackGot);
+    check(ok && ackGot.type == ACK_MESSAGE && ackGot.messageCode == 3 && ackGot.sequenceNumber == 41,
+          "ACK packet decodes back exactly");
+
+    packetToBytes(makePacket(ACK_MESSAGE, 1, SOS_CODE, 7), bytes);
+    check(bytesToPacket(bytes, PACKET_SIZE, ackGot), "ACK for an SOS (code 99) is accepted");
+
+    uint8_t badAck[PACKET_SIZE] = { ACK_MESSAGE, 1, 50, 0, 0 };
+    check(!bytesToPacket(badAck, PACKET_SIZE, got), "rejects an ACK with code 50");
+
+    packetToBytes(makePacket(PING_MESSAGE, 1, 0, 12), bytes);
+    ok = bytesToPacket(bytes, PACKET_SIZE, got);
+    check(ok && got.type == PING_MESSAGE && got.sequenceNumber == 12, "PING packet decodes back exactly");
+
+    uint8_t badPing[PACKET_SIZE] = { PING_MESSAGE, 1, 4, 0, 0 };
+    check(!bytesToPacket(badPing, PACKET_SIZE, got), "rejects a PING with a nonzero code");
 
     printf("\n%d passed, %d failed\n", testsPassed, testsFailed);
 

@@ -43,7 +43,7 @@ No professor-written instructions were in the uploaded files. The `.docx` is Tha
 | 18 | Report: Block C table | Optional GNSS signal table | OK to keep, but label clearly as optional future expansion |
 | 20 | Report PDF: packet format table | 8+ bytes: protocol version, type, sender, message ID, 1-byte sequence, battery %, flags, reserved, future coordinates | Replace with the 5-byte packet the code actually uses (type, sender, code, 2-byte sequence) |
 | 21 | Report PDF: DS7 | ">= 24 h in low-duty field mode" | The firmware keeps the radio listening all the time (no sleep modes), so 24 h is unlikely to hold. Change to "battery runtime will be measured" and report the real number |
-| 22 | Report PDF: DS9 and DS11 | "Sequence number + ACK/retry logic", display states include "ACK" | ACK is a stretch goal. Change DS9 to "sequence number in every packet; corrupted and invalid packets rejected" and drop ACK from DS11 unless it gets built |
+| 22 | Report PDF: DS9 and DS11 | "Sequence number + ACK/retry logic", display states include "ACK" | ACK is now implemented (not yet tested). Keep DS9/DS11, but word retry accurately: SOS retries every 30 s until acknowledged; normal messages show Delivered / No reply and the user re-sends |
 | 19 | Report: Power section | Datasheet numbers (RX ~75 mA, TX 290-750 mA) | Fine as datasheet values. Do not turn them into a battery-life claim until measured |
 
 No other board names (other than the Wireless Tracker and V4) appear anywhere, and the UC6580 is not named in either file, but the Wireless Tracker's built-in GNSS is what the PDR's GPS content is based on.
@@ -101,11 +101,9 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 - Receiver shows RSSI of last packet
 - Battery voltage reading on screen
 - Duplicate detection using sequence numbers
-- SOS sent 2-3 times automatically for better odds
 - Buzzer or LED on SOS receive
 
-**Stretch goals**
-- ACK packets and "Delivered" status
+**Stretch goals** (ACK / "Delivered" was moved into the build on request, along with repeating SOS and a range test mode)
 - External GNSS module, coordinates attached to SOS
 - Sleep modes / low-duty listening for longer battery life
 - Range comparison with a different antenna
@@ -114,9 +112,10 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 
 | Step | Status |
 |------|--------|
-| Packet format, presets, encode/decode, PC tests | IMPLEMENTED, TESTED on PC (`sim/packet_tests.cpp`, 17/17) |
+| Packet format, presets, encode/decode, PC tests | IMPLEMENTED, TESTED on PC (`sim/packet_tests.cpp`, 22/22) |
 | Two-device simulation through the same 5-byte encoding | SIMULATED (`sim/two_device_sim.cpp`) |
 | Full firmware: OLED, 3 buttons, SOS hold, LoRa TX/RX, received/SOS screens, battery voltage, serial test commands | IMPLEMENTED, compiles for ESP32-S3. **Not yet run on a board** |
+| Added on request: delivery confirm (ACK), SOS repeats every 30 s until acknowledged, range test mode | IMPLEMENTED, compiles. **Not yet run on a board** |
 | Flash both boards, step-by-step bring-up (`docs/hardware-setup-guide.md`) | PLANNED (needs Thanh with the boards) |
 | Wire the 3 buttons | PLANNED |
 | Battery operation | PLANNED |
