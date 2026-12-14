@@ -13,6 +13,7 @@ This is a senior computer engineering capstone (490A), built as a solo project b
 
 ## How it works
 
+- **Startup:** logo, then a self test (display, radio, battery, stuck buttons), then one ping to see if the other unit is in range
 - **NEXT** cycles through: I'm OK, Need Help, Heading Back, Delayed, Stay Put
 - **SEND** transmits the selected message over LoRa. The other unit replies automatically, so the sender shows **DELIVERED** or **NO REPLY**
 - **SOS**: hold it for 2 seconds to send an emergency packet (a short tap cancels). It repeats every 30 s until the other unit acknowledges it. Hold again to cancel
@@ -30,6 +31,7 @@ Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-4
 | Two-device protocol incl. ACK | SIMULATED on PC |
 | Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Delivery confirm (ACK), repeating SOS, range test mode | IMPLEMENTED, compiles. **Not yet run on hardware** |
+| Startup logo, self test, find-other-unit ping | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Real LoRa between two boards | PLANNED (step-by-step in `docs/hardware-setup-guide.md`) |
 | Battery operation, enclosure | PLANNED |
 | Range and reliability | PLANNED, will be measured outdoors |
@@ -42,6 +44,7 @@ src/main.cpp          firmware for the Heltec boards
 src/bringup/          small hardware tests, one per bring-up step (step1 ... step9)
 include/Packet.h      packet format + preset messages (shared by firmware and sims)
 include/HeltecV4.h    board pins + radio front-end setup (set R2 / R8 here)
+include/Logo.h        32x32 startup logo bitmap
 sim/                  PC programs: packet tests, two-device simulation, first demo
 docs/                 report PDF, project review, hardware setup guide + test tables
 ```

@@ -28,6 +28,7 @@
 #include <SSD1306Wire.h>
 #include "Packet.h"
 #include "HeltecV4.h"
+#include "Logo.h"
 
 #ifndef DEVICE_ID
 #define DEVICE_ID 1
@@ -58,6 +59,7 @@ const unsigned long SOS_REPEAT_MS = 30000;     // resend an un-acked sos this of
 const unsigned long PING_INTERVAL_MS = 3000;   // range test ping rate
 const unsigned long RANGE_IDLE_MS = 10000;     // replying side leaves the range screen after this
 const unsigned long BATTERY_CHECK_MS = 30000;
+const unsigned long FIND_UNIT_TIMEOUT_MS = 2000; // how long the startup ping waits for an answer
 
 // ---------------- objects ----------------
 
@@ -70,6 +72,14 @@ uint8_t myDeviceID = DEVICE_ID;
 int selectedIndex = 0;
 uint16_t sequenceCounter = 0;
 bool radioReady = false;
+int radioErrorCode = 0;     // shown on the self-test screen if the radio fails
+bool displayReady = false;
+
+// startup "find the other unit" ping
+bool waitingForBootPing = false;
+bool bootPingAnswered = false;
+uint16_t bootPingSequence = 0;
+float bootPingRSSI = 0;
 
 // what the screen is showing right now
 enum ScreenMode
@@ -217,6 +227,16 @@ char unitLetter(uint8_t id)
     return '?';
 }
 
+// with only two units, the "other" one is whichever i'm not
+uint8_t otherUnitID()
+{
+    if (myDeviceID == 1)
+    {
+        return 2;
+    }
+    return 1;
+}
+
 // whole-number percent, and no dividing by zero
 int percent(int part, int whole)
 {
@@ -353,7 +373,7 @@ void drawSOSSendingScreen()
     {
         // the ack only proves the other unit's radio got it, not that a person saw it
         display.drawString(64, 0, "SOS REACHED");
-        display.drawString(64, 18, "UNIT " + String(unitLetter(myDeviceID == 1 ? 2 : 1)));
+        display.drawString(64, 18, "UNIT " + String(unitLetter(otherUnitID())));
         display.setFont(ArialMT_Plain_10);
         display.drawString(64, 40, "after " + String(sosAttempts) + " tries");
         display.drawString(64, 52, "press any button");
@@ -549,6 +569,7 @@ void setupRadio()
         Serial.print("Radio init FAILED, code ");
         Serial.println(state);
         radioReady = false;
+        radioErrorCode = state;
         return;
     }
 
@@ -756,6 +777,14 @@ void checkRangeTest()
 
 void handleAck(Packet p)
 {
+    // answer to the "find the other unit" ping at startup
+    if (waitingForBootPing && p.sequenceNumber == bootPingSequence)
+    {
+        bootPingAnswered = true;
+        bootPingRSSI = lastRSSI;
+        return;
+    }
+
     // ack for the normal message i'm waiting on
     if (waitingForAck && p.sequenceNumber == lastSent.sequenceNumber)
     {
@@ -812,8 +841,10 @@ void handlePing(Packet p)
 
     sendAck(p);
 
-    // don't cover up an sos
-    if (screenMode != SCREEN_SOS_ALERT)
+    // a single ping is just the other unit's startup check, so only switch to the
+    // range test screen once a second ping shows a real test is running
+    // also don't cover up an sos
+    if (pingsHeard >= 2 && screenMode != SCREEN_SOS_ALERT)
     {
         if (screenMode == SCREEN_RANGE_REPLY)
         {
@@ -1063,18 +1094,159 @@ void setupOLED()
     // turn on oled power (Vext) and reset it, in HeltecV4.h
     powerOnOLED();
 
-    display.init();
+    // init() returns false if the screen didn't answer on i2c
+    displayReady = display.init();
     display.flipScreenVertically();  // TODO: remove this if the text shows up upside down
 
-    // startup screen
+    // startup screen: logo, name, which unit this is
+    display.clear();
+    display.drawXbm(48, 0, LOGO_WIDTH, LOGO_HEIGHT, LOGO_BITS);  // 48 = (128 - 32) / 2, centered
+    display.setTextAlignment(TEXT_ALIGN_CENTER);
+    display.setFont(ArialMT_Plain_16);
+    display.drawString(64, 32, "TRAILLINK");
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(64, 52, "Unit " + String(unitLetter(myDeviceID)));
+    display.display();
+}
+
+// ---------------- startup self-test ----------------
+
+// one line of the self-test screen: name on the left, result on the right
+void drawTestLine(int y, String name, String result)
+{
+    display.setTextAlignment(TEXT_ALIGN_LEFT);
+    display.drawString(0, y, name);
+    display.setTextAlignment(TEXT_ALIGN_RIGHT);
+    display.drawString(127, y, result);
+    display.display();  // show each line as soon as it's done
+}
+
+// checks each part one at a time and shows the result
+// nothing here stops the device: if something fails it says so and keeps going,
+// so the parts that DO work can still be used
+void runSelfTest()
+{
+    display.clear();
+    display.setFont(ArialMT_Plain_10);
+    display.setTextAlignment(TEXT_ALIGN_CENTER);
+    display.drawString(64, 0, "SELF TEST");
+    display.display();
+
+    // if we can see this screen the display works, but print it to serial too
+    // in case the screen is the thing that's broken
+    Serial.printf("Self test: display %s\n", displayReady ? "OK" : "FAIL");
+    drawTestLine(12, "Display", displayReady ? "OK" : "FAIL");
+    delay(300);
+
+    setupRadio();
+    if (radioReady)
+    {
+        drawTestLine(24, "Radio " + String(LORA_FREQUENCY, 0) + " MHz", "OK");
+    }
+    else
+    {
+        drawTestLine(24, "Radio", "FAIL " + String(radioErrorCode));
+    }
+    delay(300);
+
+    checkBattery();
+    Serial.printf("Self test: battery %.2f V\n", batteryVoltage);
+    drawTestLine(36, "Battery", String(batteryVoltage, 2) + " V");
+    delay(300);
+
+    // a button that reads "pressed" before anyone touched it is probably mis-wired
+    String stuck = "";
+    if (digitalRead(NEXT_PIN) == LOW)
+    {
+        stuck += "NEXT ";
+    }
+    if (digitalRead(SEND_PIN) == LOW)
+    {
+        stuck += "SEND ";
+    }
+    if (digitalRead(SOS_PIN) == LOW)
+    {
+        stuck += "SOS";
+    }
+
+    if (stuck == "")
+    {
+        drawTestLine(48, "Buttons", "OK");
+        Serial.println("Self test: buttons OK");
+    }
+    else
+    {
+        drawTestLine(48, "Stuck:", stuck);
+        Serial.println("Self test: button(s) stuck pressed: " + stuck);
+    }
+
+    delay(1500);  // leave the results up long enough to read
+}
+
+// send one ping and see if the other unit answers
+void findOtherUnit()
+{
+    String other = "Unit " + String(unitLetter(otherUnitID()));
+
+    display.clear();
+    display.setTextAlignment(TEXT_ALIGN_CENTER);
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(64, 0, "LOOKING FOR");
+    display.setFont(ArialMT_Plain_16);
+    display.drawString(64, 16, other + "...");
+    display.display();
+
+    bool found = false;
+
+    if (radioReady)
+    {
+        Packet ping = buildPacket(PING_MESSAGE, 0);
+        bootPingSequence = ping.sequenceNumber;
+        bootPingAnswered = false;
+        waitingForBootPing = true;
+        sendLoRaMessage(ping);
+
+        // wait for the ack, but never longer than the timeout so startup can't hang
+        unsigned long start = millis();
+        while (millis() - start < FIND_UNIT_TIMEOUT_MS && !bootPingAnswered)
+        {
+            if (packetWaiting)
+            {
+                receiveLoRaMessage();
+            }
+            delay(5);
+        }
+
+        waitingForBootPing = false;
+        found = bootPingAnswered;
+    }
+
     display.clear();
     display.setTextAlignment(TEXT_ALIGN_CENTER);
     display.setFont(ArialMT_Plain_16);
-    display.drawString(64, 10, "TRAILLINK");
+    display.drawString(64, 8, other);
     display.setFont(ArialMT_Plain_10);
-    display.drawString(64, 32, "Unit " + String(unitLetter(myDeviceID)));
-    display.drawString(64, 46, "Starting...");
+
+    if (found)
+    {
+        display.drawString(64, 30, "found");
+        display.drawString(64, 44, "RSSI " + String(bootPingRSSI, 0) + " dBm");
+        Serial.printf("%s found, RSSI %.1f dBm\n", other.c_str(), bootPingRSSI);
+    }
+    else if (!radioReady)
+    {
+        display.drawString(64, 30, "can't check, radio off");
+        Serial.println("Find other unit skipped, radio not ready");
+    }
+    else
+    {
+        // not an error: the other unit might just be off
+        display.drawString(64, 30, "not in range");
+        display.drawString(64, 44, "(or turned off)");
+        Serial.printf("%s not in range\n", other.c_str());
+    }
     display.display();
+    delay(2000);
 }
 
 void setup()
@@ -1090,11 +1262,10 @@ void setup()
     pinMode(LED_PIN, OUTPUT);
     digitalWrite(LED_PIN, LOW);
 
-    setupOLED();
-    setupRadio();
-    checkBattery();
-
-    delay(1000);  // leave the startup screen up for a sec
+    setupOLED();     // logo screen
+    delay(1500);
+    runSelfTest();   // display, radio, battery, buttons
+    findOtherUnit(); // one ping to the other unit
     changeScreen(SCREEN_HOME);
 }
 

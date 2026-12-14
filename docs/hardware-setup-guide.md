@@ -501,7 +501,21 @@ byte 4  sequence (high byte)
 
 Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, but it changes length and needs parsing (splitting on commas, converting to numbers, handling junk). Fixed bytes are shorter (less airtime), and the receiver can reject anything that isn't exactly 5 bytes with valid values. `packetToBytes()` and `bytesToPacket()` in `Packet.h` are each about 10 lines, and `sim/packet_tests.cpp` tests them on the PC (22/22 pass). The struct isn't sent directly because the compiler can add hidden padding bytes inside a struct.
 
-### 7.2 How the three added features work
+### 7.2 Startup sequence
+
+When a unit powers on it goes through three screens before the home screen (about 6-7 s total, inside the report's DS5 target of 10 s):
+
+1. **Logo:** a small mountain/trail icon, `TRAILLINK`, and `Unit A` or `Unit B`. The icon is a 32x32 bitmap in `include/Logo.h` (the file explains how to make a new one with image2cpp).
+2. **Self test:** each line appears as that part is checked. Nothing here stops the device. If a part fails, the screen says so and everything else still works.
+   - `Display OK` (also printed to serial, in case the screen is the broken part)
+   - `Radio 915 MHz OK`, or `Radio FAIL <code>` with the RadioLib error code
+   - `Battery x.xx V` (on USB with no battery this number isn't meaningful)
+   - `Buttons OK`, or `Stuck: NEXT SEND SOS` listing any button that reads pressed before anyone touched it (usually a wiring mistake)
+3. **Find the other unit:** one PING. If the other unit answers within 2 s: `Unit B found, RSSI -xx dBm`. Otherwise: `Unit B not in range (or turned off)`. That's not an error. The other unit may just be off. A single startup ping does **not** switch the other unit into its range test screen.
+
+Tip: if you power both units at the exact same moment, their startup pings can collide and both may say "not in range". Power them a few seconds apart.
+
+### 7.3 How the three added features work
 
 | Feature | How it works | Timing |
 |---------|--------------|--------|
@@ -509,11 +523,15 @@ Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, b
 | Repeating SOS | hold SOS 2 s: `SOS SENDING`. It resends every 30 s (each try gets a new sequence number) until an ACK comes back, then shows `SOS REACHED UNIT B`. Hold SOS 2 s again to cancel. NEXT and SEND are ignored while SOS is active | 30 s between tries, no limit |
 | Range test | **hold NEXT 3 s** (or type `r`). This unit sends a PING every 3 s and counts the ACKs: `RANGE TEST (pinging) 17/20 85%`, plus RSSI/SNR of the replies. The other unit switches to `RANGE TEST (replying)` by itself and shows how many pings it heard out of how many were sent (worked out from the gap in sequence numbers) plus RSSI/SNR. Press any button on the pinging unit to stop | ping every 3 s; the replying screen goes home 10 s after the last ping |
 
-### 7.3 What to test
+### 7.4 What to test
 
 | # | Do this | Expected | Result |
 |---|---------|----------|--------|
-| F1 | Power both | startup screen, then home: `TRAILLINK Unit A`, selected message, `Radio: Ready` | |
+| S1 | Power A alone | logo, then self test: Display OK, Radio 915 MHz OK, Battery, Buttons OK. Then `Unit B not in range`, then home | |
+| S2 | With A running, power B | B's self test passes, then `Unit A found` + RSSI. A stays on its home screen (doesn't jump to the range test screen) | |
+| S3 | Hold NEXT down while pressing RST on A | self test shows `Stuck: NEXT` (then let go; the unit still works) | |
+| S4 | Time from power-on to home screen | about 6-7 s: ____ s | |
+| F1 | After startup | home: `TRAILLINK Unit A`, selected message, `Radio: Ready` | |
 | F2 | NEXT on A | message changes, wraps after Stay Put | |
 | F3 | SEND on A | A: `SENT`, then `DELIVERED` within a second or two. B: `FROM UNIT A` + message + RSSI, then home with `Last: A ...` | |
 | F4 | SEND on B | same, reversed | |
@@ -529,7 +547,7 @@ Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, b
 Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` counters.
 
 **CHECKPOINT 7**
-- [ ] F1-F12 pass on both units
+- [ ] S1-S4 and F1-F12 pass on both units
 
 ---
 
