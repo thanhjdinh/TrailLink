@@ -1,0 +1,124 @@
+# sim/two_device_sim.cpp scripted run: menu choices 2 (send), 3 (SOS), 8 (out of range), 9 (lost ACK), 0
+# run on: 2026-12-15 (PC simulation, no radio)
+
+TrailLink two-device software simulation
+No real LoRa hardware is being used yet.
+
+
+========== TRAILLINK TWO-DEVICE SIM ==========
+1. Device 1 - next message
+2. Device 1 - send message to Device 2
+3. Device 1 - send SOS to Device 2
+4. Device 2 - next message
+5. Device 2 - send message to Device 1
+6. Device 2 - send SOS to Device 1
+7. Show both devices
+8. Device 1 - send to Device 2 while it's out of range
+9. Device 1 - send to Device 2, first ACK gets lost (retry)
+0. Exit
+Choose: 
+Device 1 is sending...
+Type: NORMAL
+Message: I'm OK
+Sequence: 0
+Bytes on the (simulated) air: 0 1 0 0 0
+
+----- DEVICE 2 RECEIVED -----
+From device: 1
+Type: NORMAL
+Message code: 0
+Message: I'm OK
+Sequence: 0
+--------------------------------
+
+Device 1 got ACK for seq 0 from device 2 -> DELIVERED
+
+========== TRAILLINK TWO-DEVICE SIM ==========
+1. Device 1 - next message
+2. Device 1 - send message to Device 2
+3. Device 1 - send SOS to Device 2
+4. Device 2 - next message
+5. Device 2 - send message to Device 1
+6. Device 2 - send SOS to Device 1
+7. Show both devices
+8. Device 1 - send to Device 2 while it's out of range
+9. Device 1 - send to Device 2, first ACK gets lost (retry)
+0. Exit
+Choose: 
+Device 1 is sending...
+Type: SOS
+Message: SOS
+Sequence: 1
+Bytes on the (simulated) air: 1 1 99 1 0
+
+----- DEVICE 2 RECEIVED -----
+From device: 1
+Type: SOS
+Message code: 99
+Message: SOS
+Sequence: 1
+--------------------------------
+
+Device 1 got ACK for seq 1 from device 2 -> DELIVERED
+
+========== TRAILLINK TWO-DEVICE SIM ==========
+1. Device 1 - next message
+2. Device 1 - send message to Device 2
+3. Device 1 - send SOS to Device 2
+4. Device 2 - next message
+5. Device 2 - send message to Device 1
+6. Device 2 - send SOS to Device 1
+7. Show both devices
+8. Device 1 - send to Device 2 while it's out of range
+9. Device 1 - send to Device 2, first ACK gets lost (retry)
+0. Exit
+Choose: 
+Device 1 is sending...
+Type: NORMAL
+Message: I'm OK
+Sequence: 2
+Bytes on the (simulated) air: 0 1 0 2 0
+(simulated: Device 2 is out of range, nothing arrives)
+Device 1 waited for an ACK, retried once, still nothing -> NO REPLY
+
+========== TRAILLINK TWO-DEVICE SIM ==========
+1. Device 1 - next message
+2. Device 1 - send message to Device 2
+3. Device 1 - send SOS to Device 2
+4. Device 2 - next message
+5. Device 2 - send message to Device 1
+6. Device 2 - send SOS to Device 1
+7. Show both devices
+8. Device 1 - send to Device 2 while it's out of range
+9. Device 1 - send to Device 2, first ACK gets lost (retry)
+0. Exit
+Choose: 
+Device 1 sends seq 3 (attempt 1)
+
+----- DEVICE 2 RECEIVED -----
+From device: 1
+Type: NORMAL
+Message code: 0
+Message: I'm OK
+Sequence: 3
+--------------------------------
+
+(simulated: the ACK back to Device 1 gets lost)
+Device 1: no ACK after 3 s, retrying once
+
+Device 1 sends seq 3 (attempt 2)
+Device 2: duplicate of seq 3, not shown again, ACK sent again
+Device 1 got ACK for seq 3 from device 2 -> DELIVERED
+
+========== TRAILLINK TWO-DEVICE SIM ==========
+1. Device 1 - next message
+2. Device 1 - send message to Device 2
+3. Device 1 - send SOS to Device 2
+4. Device 2 - next message
+5. Device 2 - send message to Device 1
+6. Device 2 - send SOS to Device 1
+7. Show both devices
+8. Device 1 - send to Device 2 while it's out of range
+9. Device 1 - send to Device 2, first ACK gets lost (retry)
+0. Exit
+Choose: Exiting TrailLink demo.

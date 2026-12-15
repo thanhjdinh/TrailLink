@@ -545,11 +545,13 @@ Tip: if you power both units at the exact same moment, their startup pings can c
 | F12 | Press any button on A | range test stops. Serial prints the final score. B goes home about 10 s later | |
 | F13 | Received message on B, wait 30 s | message is still on B's screen. Any button clears it, and that press does nothing else | |
 | F14 | Duplicate check (hard to cause on purpose) | if B's serial ever shows `Duplicate of seq ... ACKed again, not shown`, B showed that message only once. Note it if you see it | |
+| F15 | Type `v` in A's serial monitor | home shows `LOW BATTERY`, serial prints `LOW BATTERY 3.30 V`. Type `v` again: warning goes away within a second (this is the SV5 "injected value" test) | |
+| F16 | SEND on A 10 times (B nearby), then type `c` | 10 `DELIVERED,seq,ms,0` lines; `c` prints the average and max delivery time. DELIVERED screen shows `in ___ ms`. Record avg ____ ms, max ____ ms (DS2 target: 5 s or less) | |
 
-Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` counters.
+Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` counters and delivery times, `v` fake low battery on/off.
 
 **CHECKPOINT 7**
-- [ ] S1-S4 and F1-F13 pass on both units
+- [ ] S1-S4 and F1-F16 pass on both units
 
 ---
 
@@ -588,6 +590,9 @@ JST-style plugs are **not wired the same way by every seller**. Red isn't always
 | P4 | Buttons | all three work | |
 | P5 | LoRa | send both ways on battery | |
 | P6 | Multimeter vs. screen | multimeter on battery: ____ V, screen: ____ V | |
+| P7 | Runtime (DS7) | fully charged, unplug USB, leave both units on home screen with a range test running on one. Note start time ____ and the time the screen goes dark ____ . Also note when `LOW BATTERY` first appeared ____ | |
+
+The `LOW BATTERY` warning comes on below 3.5 V (`LOW_BATTERY_VOLTS` in `main.cpp`). Readings under 2.5 V are treated as "no battery plugged in", so running from USB alone never shows the warning. If P6 shows the screen reads noticeably off from the multimeter, tell me and we'll adjust the divider factor.
 
 **CHECKPOINT 8**
 - [ ] Both units run on battery alone and exchange messages
@@ -611,7 +616,7 @@ Both units are wired **identically**. The only difference is the firmware enviro
 
 1. Start range test mode on one unit (hold NEXT 3 s). Let it run for **20 pings** (about 1 minute), then press a button to stop.
 2. Write down both screens: the pinging unit's `replies / pings` and the replying unit's `heard / sent`, plus the RSSI and SNR on each.
-3. For a full log, keep the pinging unit plugged into a laptop. Every reply prints a line `PONG,sequence,rssi,snr` (paste into a spreadsheet). All other traffic prints `TX,type,sequence,code,text` and `RX,type,from,sequence,code,text,rssi,snr`.
+3. For a full log, keep the pinging unit plugged into a laptop. Every reply prints a line `PONG,sequence,rssi,snr,replies,pings_sent` (paste into a spreadsheet; the last two are the running totals, so the last line is the final success rate). Delivered messages print `DELIVERED,sequence,ms,retried`, where `ms` is the time from pressing SEND to the ACK arriving. All other traffic prints `TX,type,sequence,code,text` and `RX,type,from,sequence,code,text,rssi,snr`.
 
 A ping only counts as answered if the PING made it there **and** the ACK made it back, so the pinging unit's % is the round-trip success. The replying unit's % is one-way (pings heard).
 

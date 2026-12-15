@@ -25,6 +25,8 @@ Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-5
 
 ## Status
 
+Spec-by-spec status is in `docs/traceability-matrix.md`.
+
 | Feature | Status |
 |---------|--------|
 | Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (28/28) |
@@ -32,6 +34,7 @@ Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-5
 | Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Delivery confirm (ACK), repeating SOS, range test mode | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Startup logo, self test, find-other-unit ping | IMPLEMENTED, compiles. **Not yet run on hardware** |
+| Low-battery warning, delivery time (ms), range-test running totals | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Real LoRa between two boards | PLANNED (step-by-step in `docs/hardware-setup-guide.md`) |
 | Battery operation, enclosure | PLANNED |
 | Range and reliability | PLANNED, will be measured outdoors |
@@ -47,6 +50,8 @@ include/HeltecV4.h    board pins + radio front-end setup (set R2 / R8 here)
 include/Logo.h        32x32 startup logo bitmap
 sim/                  PC programs: packet tests, two-device simulation, first demo
 docs/                 report PDF, project review, hardware setup guide + test tables
+                      traceability-matrix.md: every DS/SV spec -> code -> test -> result
+                      test-results/: saved test output (PC tests so far)
 ```
 
 ## Flash the boards
@@ -59,7 +64,7 @@ pio run -e unitB -t upload     # board B
 pio device monitor             # serial monitor, 115200 baud
 ```
 
-Serial commands for testing: `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` show counters.
+Serial commands for testing: `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` show counters and delivery times, `v` fake low battery on/off (for testing the warning).
 
 ## Run the PC tests and simulation
 

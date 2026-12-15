@@ -14,13 +14,16 @@
 //                    press any button to stop
 //   any received message stays on the oled until a button is pressed
 //   a received sos does too, and the led blinks
+//   home screen shows LOW BATTERY under 3.5 V (not when running from usb with no battery)
+//   DELIVERED shows how long the ack took, for measuring latency
 //
 // the two boards run the same code, the only difference is DEVICE_ID
 // (set in platformio.ini, unitA = 1 and unitB = 2)
 //
 // serial monitor commands (115200 baud), handy before the buttons are wired:
 //   n = NEXT   s = SEND   o = SOS (no hold needed)   r = start / stop range test
-//   c = print counters
+//   c = print counters + delivery times
+//   v = fake a low battery on/off (to test the warning without draining a battery)
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -61,6 +64,12 @@ const unsigned long PING_INTERVAL_MS = 3000;   // range test ping rate
 const unsigned long RANGE_IDLE_MS = 10000;     // replying side leaves the range screen after this
 const unsigned long BATTERY_CHECK_MS = 30000;
 const unsigned long FIND_UNIT_TIMEOUT_MS = 2000; // how long the startup ping waits for an answer
+
+// battery warning (DS11). a 1-cell lipo near 3.5 V doesn't have much left.
+// below 2.5 V i assume there's no battery plugged in at all (running from usb), so no warning
+const float LOW_BATTERY_VOLTS = 3.5;
+const float NO_BATTERY_VOLTS = 2.5;
+const float FAKE_BATTERY_VOLTS = 3.30;  // used by the 'v' serial command to test the warning (SV5)
 
 // ---------------- objects ----------------
 
@@ -112,6 +121,11 @@ SendStatus sendStatus = STATUS_WAITING;
 bool waitingForAck = false;       // true until the ack comes back or times out
 bool retried = false;             // already resent once?
 unsigned long sendTime = 0;
+unsigned long firstSendTime = 0;  // when SEND was pressed, for the delivery time (DS2)
+unsigned long lastDeliveryMs = 0; // send-to-ack time of the last delivered message
+unsigned long deliveredCount = 0;
+unsigned long totalDeliveryMs = 0;
+unsigned long maxDeliveryMs = 0;
 
 // my sos
 bool sosActive = false;           // repeating until acknowledged or cancelled
@@ -151,6 +165,8 @@ unsigned long packetsReceived = 0;
 
 float batteryVoltage = 0;
 unsigned long lastBatteryCheck = 0;
+bool batteryLow = false;
+bool fakeLowBattery = false;  // serial 'v' toggles this for testing
 
 // set by the radio interrupt when a packet comes in
 volatile bool packetWaiting = false;
@@ -274,6 +290,12 @@ void drawHomeScreen()
     {
         display.drawString(0, 38, "Radio: Ready");
     }
+    if (batteryLow)
+    {
+        display.setTextAlignment(TEXT_ALIGN_RIGHT);
+        display.drawString(127, 38, "LOW BATTERY");
+        display.setTextAlignment(TEXT_ALIGN_LEFT);
+    }
     else
     {
         display.drawString(0, 38, "Radio: ERROR");
@@ -329,6 +351,10 @@ void drawSentScreen()
     else if (sendStatus == STATUS_NO_REPLY)
     {
         display.drawString(0, 50, "press SEND to retry");
+    }
+    else if (sendStatus == STATUS_DELIVERED)
+    {
+        display.drawString(0, 50, "in " + String(lastDeliveryMs) + " ms");
     }
     display.display();
 }
@@ -639,6 +665,7 @@ void sendSelectedMessage()
     lastSent = buildPacket(NORMAL_MESSAGE, (uint8_t)selectedIndex);
 
     retried = false;
+    firstSendTime = millis();  // start the clock before the radio sends
 
     if (sendLoRaMessage(lastSent))
     {
@@ -806,7 +833,17 @@ void handleAck(Packet p)
     {
         waitingForAck = false;
         sendStatus = STATUS_DELIVERED;
-        Serial.printf("DELIVERED seq %u\n", p.sequenceNumber);
+
+        // delivery time = SEND pressed -> ack back (includes the retry if there was one)
+        lastDeliveryMs = millis() - firstSendTime;
+        deliveredCount++;
+        totalDeliveryMs += lastDeliveryMs;
+        if (lastDeliveryMs > maxDeliveryMs)
+        {
+            maxDeliveryMs = lastDeliveryMs;
+        }
+        // log line for test records: DELIVERED,seq,ms,retried
+        Serial.printf("DELIVERED,%u,%lu,%d\n", p.sequenceNumber, lastDeliveryMs, retried ? 1 : 0);
         if (screenMode == SCREEN_SENT)
         {
             changeScreen(SCREEN_SENT);
@@ -830,8 +867,9 @@ void handleAck(Packet p)
         pingRepliesReceived++;
         lastPingReplyRSSI = lastRSSI;
         lastPingReplySNR = lastSNR;
-        // log line for range test records: PONG,seq,rssi,snr
-        Serial.printf("PONG,%u,%.1f,%.1f\n", p.sequenceNumber, lastRSSI, lastSNR);
+        // log line for range test records: PONG,seq,rssi,snr,replies,pings sent
+        Serial.printf("PONG,%u,%.1f,%.1f,%d,%d\n", p.sequenceNumber, lastRSSI, lastSNR,
+                      pingRepliesReceived, pingsSent);
         if (screenMode == SCREEN_RANGE_PING)
         {
             updateOLED();
@@ -1075,8 +1113,28 @@ void handleButtons()
 
 void checkBattery()
 {
-    batteryVoltage = readBatteryVoltage();  // in HeltecV4.h
+    if (fakeLowBattery)
+    {
+        batteryVoltage = FAKE_BATTERY_VOLTS;
+    }
+    else
+    {
+        batteryVoltage = readBatteryVoltage();  // in HeltecV4.h
+    }
     lastBatteryCheck = millis();
+
+    bool wasLow = batteryLow;
+    batteryLow = (batteryVoltage > NO_BATTERY_VOLTS && batteryVoltage < LOW_BATTERY_VOLTS);
+
+    // only print when it changes, not every 30 s
+    if (batteryLow && !wasLow)
+    {
+        Serial.printf("LOW BATTERY %.2f V\n", batteryVoltage);
+    }
+    else if (!batteryLow && wasLow)
+    {
+        Serial.printf("Battery OK again %.2f V\n", batteryVoltage);
+    }
 }
 
 // ---------------- serial commands ----------------
@@ -1127,6 +1185,22 @@ void checkSerialCommands()
         Serial.printf("Unit %c  sent: %lu  received: %lu  last RSSI: %.1f dBm  battery: %.2f V\n",
                       unitLetter(myDeviceID), packetsSent, packetsReceived, lastRSSI, batteryVoltage);
         Serial.printf("Range test: %d of %d pings answered\n", pingRepliesReceived, pingsSent);
+        if (deliveredCount > 0)
+        {
+            Serial.printf("Delivery time: %lu delivered, average %lu ms, max %lu ms\n",
+                          deliveredCount, totalDeliveryMs / deliveredCount, maxDeliveryMs);
+        }
+    }
+    else if (c == 'v')
+    {
+        // pretend the battery is low so the warning can be tested on usb power
+        fakeLowBattery = !fakeLowBattery;
+        Serial.printf("Fake low battery %s\n", fakeLowBattery ? "ON" : "OFF");
+        checkBattery();
+        if (screenMode == SCREEN_HOME)
+        {
+            updateOLED();
+        }
     }
 }
 
