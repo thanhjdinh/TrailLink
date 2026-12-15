@@ -22,19 +22,20 @@ enum PacketType
 const uint8_t SOS_CODE = 99;
 
 // preset messages, the index in this array is the message code
-const int NUM_PRESETS = 5;
+const int NUM_PRESETS = 6;
 const char* const PRESET_MESSAGES[NUM_PRESETS] =
 {
     "I'm OK",        // 0
     "Need Help",     // 1
     "Heading Back",  // 2
     "Delayed",       // 3
-    "Stay Put"       // 4
+    "Stay Put",      // 4
+    "On My Way"      // 5  the answer to Need Help / SOS (the automatic ack only means the radio got it)
 };
 
 // one traillink packet
 // how the fields are used for each type:
-//   NORMAL  messageCode = 0-4, sequenceNumber = sender's counter
+//   NORMAL  messageCode = 0-5, sequenceNumber = sender's counter
 //   SOS     messageCode = 99,  sequenceNumber = sender's counter
 //   PING    messageCode = 0,   sequenceNumber = sender's counter
 //   ACK     messageCode and sequenceNumber are COPIED from the packet being acknowledged,
@@ -43,7 +44,7 @@ struct Packet
 {
     uint8_t type;             // one of the PacketType values
     uint8_t senderID;         // which unit sent it (1 = A, 2 = B)
-    uint8_t messageCode;      // 0-4 for presets, 99 for sos
+    uint8_t messageCode;      // 0-5 for presets, 99 for sos
     uint16_t sequenceNumber;  // counts up every time that unit sends
 };
 

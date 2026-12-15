@@ -51,15 +51,16 @@ int main()
     printf("TrailLink packet tests\n\n");
 
     // preset list
-    check(NUM_PRESETS == 5, "there are 5 presets");
+    check(NUM_PRESETS == 6, "there are 6 presets");
     check(strcmp(PRESET_MESSAGES[0], "I'm OK") == 0, "code 0 is I'm OK");
     check(strcmp(PRESET_MESSAGES[4], "Stay Put") == 0, "code 4 is Stay Put");
+    check(strcmp(PRESET_MESSAGES[5], "On My Way") == 0, "code 5 is On My Way");
 
     // NEXT goes through all of them and wraps
     int index = 0;
-    const char* expectedOrder[] = { "Need Help", "Heading Back", "Delayed", "Stay Put", "I'm OK" };
+    const char* expectedOrder[] = { "Need Help", "Heading Back", "Delayed", "Stay Put", "On My Way", "I'm OK" };
     bool orderOK = true;
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 6; i++)
     {
         index = nextIndex(index);
         if (strcmp(PRESET_MESSAGES[index], expectedOrder[i]) != 0)
@@ -67,7 +68,7 @@ int main()
             orderOK = false;
         }
     }
-    check(orderOK, "NEXT cycles through all 5 and wraps to I'm OK");
+    check(orderOK, "NEXT cycles through all 6 and wraps to I'm OK");
 
     // code -> text
     check(strcmp(getMessageText(2), "Heading Back") == 0, "code 2 decodes to Heading Back");

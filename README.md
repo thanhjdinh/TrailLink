@@ -14,20 +14,20 @@ This is a senior computer engineering capstone (490A), built as a solo project b
 ## How it works
 
 - **Startup:** logo, then a self test (display, radio, battery, stuck buttons), then one ping to see if the other unit is in range
-- **NEXT** cycles through: I'm OK, Need Help, Heading Back, Delayed, Stay Put
+- **NEXT** cycles through: I'm OK, Need Help, Heading Back, Delayed, Stay Put, On My Way
 - **SEND** transmits the selected message over LoRa. The other unit replies automatically, so the sender shows **DELIVERED**, or **NO REPLY** after one automatic retry
 - **SOS**: hold it for 2 seconds to send an emergency packet (a short tap cancels). It repeats every 30 s until the other unit acknowledges it. Hold for 4 s to cancel
 - **Hold NEXT 3 s**: range test mode. Pings every 3 s, and both screens show live success % and signal strength
 - The other unit shows the message, which unit sent it, and the RSSI. It stays on screen until a button is pressed
 - A received SOS stays on screen with a blinking LED until a button is pressed
 
-Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-4, or 99 for SOS), and a 2-byte sequence number. See `include/Packet.h`.
+Packets are 5 bytes: type (normal, SOS, ACK, ping), sender ID, message code (0-5, or 99 for SOS), and a 2-byte sequence number. See `include/Packet.h`.
 
 ## Status
 
 | Feature | Status |
 |---------|--------|
-| Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (27/27) |
+| Packet format, presets, encode/decode | IMPLEMENTED, TESTED on PC (28/28) |
 | Two-device protocol incl. ACK | SIMULATED on PC |
 | Firmware (OLED, buttons, SOS hold, LoRa TX/RX, battery voltage) | IMPLEMENTED, compiles. **Not yet run on hardware** |
 | Delivery confirm (ACK), repeating SOS, range test mode | IMPLEMENTED, compiles. **Not yet run on hardware** |

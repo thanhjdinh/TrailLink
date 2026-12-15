@@ -82,7 +82,7 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 
 5 bytes on air when packed by hand. Optional later: ack field, battery %. RSSI is measured by the receiving radio, so it never needs to be in the packet.
 
-**Preset list:** keep yours as-is (0 I'm OK, 1 Need Help, 2 Heading Back, 3 Delayed, 4 Stay Put, 99 SOS). Every message fits on one OLED line at the default font size, so I see no reason to change it.
+**Preset list:** 0 I'm OK, 1 Need Help, 2 Heading Back, 3 Delayed, 4 Stay Put, 5 On My Way, 99 SOS. "On My Way" was added so the other person can answer Need Help or SOS (the automatic Delivered only means the radio got it, not that someone is coming). Need Help = non-urgent (twisted ankle, low on water). SOS = real emergency, repeats until confirmed. Every message fits on one OLED line.
 
 ## 5. Features
 
@@ -112,7 +112,7 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 
 | Step | Status |
 |------|--------|
-| Packet format, presets, encode/decode, PC tests | IMPLEMENTED, TESTED on PC (`sim/packet_tests.cpp`, 27/27) |
+| Packet format, presets, encode/decode, PC tests | IMPLEMENTED, TESTED on PC (`sim/packet_tests.cpp`, 28/28) |
 | Two-device simulation through the same 5-byte encoding | SIMULATED (`sim/two_device_sim.cpp`) |
 | Full firmware: OLED, 3 buttons, SOS hold, LoRa TX/RX, received/SOS screens, battery voltage, serial test commands | IMPLEMENTED, compiles for ESP32-S3. **Not yet run on a board** |
 | Added on request: delivery confirm (ACK), SOS repeats every 30 s until acknowledged, range test mode | IMPLEMENTED, compiles. **Not yet run on a board** |
