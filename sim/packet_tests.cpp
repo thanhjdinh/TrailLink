@@ -146,6 +146,18 @@ int main()
     uint8_t badPing[PACKET_SIZE] = { PING_MESSAGE, 1, 4, 0, 0 };
     check(!bytesToPacket(badPing, PACKET_SIZE, got), "rejects a PING with a nonzero code");
 
+    // duplicate check (used when the other unit retries because an ack got lost)
+    Packet shown = makePacket(NORMAL_MESSAGE, 1, 2, 40);
+    check(!isDuplicate(shown, shown, false, 0), "nothing shown yet = never a duplicate");
+    check(isDuplicate(makePacket(NORMAL_MESSAGE, 1, 2, 40), shown, true, 3500),
+          "same sender + seq 3.5 s later = duplicate (a retry)");
+    check(!isDuplicate(makePacket(NORMAL_MESSAGE, 1, 2, 41), shown, true, 3500),
+          "next sequence number = new message");
+    check(!isDuplicate(makePacket(NORMAL_MESSAGE, 2, 2, 40), shown, true, 3500),
+          "same seq from the other unit = new message");
+    check(!isDuplicate(makePacket(NORMAL_MESSAGE, 1, 2, 40), shown, true, 60000),
+          "same seq a minute later = new message (sender probably rebooted)");
+
     printf("\n%d passed, %d failed\n", testsPassed, testsFailed);
 
     if (testsFailed > 0)

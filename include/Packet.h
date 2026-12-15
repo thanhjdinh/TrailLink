@@ -111,6 +111,25 @@ inline bool bytesToPacket(const uint8_t* bytes, size_t length, Packet& p)
     return false;
 }
 
+// is this packet a repeat of the last one i showed?
+// happens when the other unit retries because my ack got lost
+// same sender + same sequence number within a few seconds = duplicate
+// (the time limit matters: if the other unit reboots its counter starts over,
+//  and an old sequence number could come back for real much later)
+const unsigned long DUPLICATE_WINDOW_MS = 10000;
+
+inline bool isDuplicate(Packet p, Packet last, bool haveLast, unsigned long msSinceLast)
+{
+    if (!haveLast)
+    {
+        return false;
+    }
+
+    return p.senderID == last.senderID &&
+           p.sequenceNumber == last.sequenceNumber &&
+           msSinceLast < DUPLICATE_WINDOW_MS;
+}
+
 // message code -> text for the screen
 inline const char* getMessageText(uint8_t code)
 {

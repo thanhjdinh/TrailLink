@@ -23,7 +23,7 @@ void setup()
 
     SPI.begin(LORA_SCK_PIN, LORA_MISO_PIN, LORA_MOSI_PIN, LORA_NSS_PIN);
 
-    // 915 MHz, 125 kHz bandwidth, SF10, coding rate 4/5, private sync word,
+    // 915 MHz, 125 kHz bandwidth, SF10, coding rate 4/5, sync word 0x12 (the usual hobby default),
     // 10 dBm, 8 symbol preamble, 1.8 V tcxo
     int state = radio.begin(915.0, 125.0, 10, 5, 0x12, 10, 8, LORA_TCXO_VOLTAGE);
 

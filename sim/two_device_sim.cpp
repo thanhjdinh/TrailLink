@@ -14,6 +14,8 @@ struct Device
     uint8_t id;
     int selectedMessage;
     int sequenceNumber;
+    Packet lastShown;   // last message this device displayed (for spotting duplicates)
+    bool haveShown;
 };
 
 std::string packetTypeToString(uint8_t type)
@@ -110,6 +112,50 @@ void sendAck(const Device& from, const Device& to, const Packet& original)
     }
 }
 
+// the packet arrives, but the ACK coming back gets lost, so the sender retries once
+// with the SAME sequence number. the receiver acks again but doesn't show it twice
+// (same isDuplicate() check the firmware uses; the sim has no clock so the time gap is 0)
+void sendWithLostAck(Device& sender, Device& receiver)
+{
+    Packet packet = makePacket(sender, NORMAL_MESSAGE);
+
+    for (int attempt = 1; attempt <= 2; attempt++)
+    {
+        std::cout << "\nDevice " << (int)sender.id << " sends seq " << packet.sequenceNumber
+                  << " (attempt " << attempt << ")" << std::endl;
+
+        uint8_t airBytes[PACKET_SIZE];
+        packetToBytes(packet, airBytes);
+        Packet received;
+        if (!bytesToPacket(airBytes, PACKET_SIZE, received))
+        {
+            return;
+        }
+
+        if (isDuplicate(received, receiver.lastShown, receiver.haveShown, 0))
+        {
+            std::cout << "Device " << (int)receiver.id << ": duplicate of seq " << received.sequenceNumber
+                      << ", not shown again, ACK sent again" << std::endl;
+        }
+        else
+        {
+            receivePacket(receiver, received);
+            receiver.lastShown = received;
+            receiver.haveShown = true;
+        }
+
+        if (attempt == 1)
+        {
+            std::cout << "(simulated: the ACK back to Device " << (int)sender.id << " gets lost)" << std::endl;
+            std::cout << "Device " << (int)sender.id << ": no ACK after 3 s, retrying once" << std::endl;
+        }
+        else
+        {
+            sendAck(receiver, sender, received);
+        }
+    }
+}
+
 // outOfRange = true pretends the packet never arrives, so no ack comes back
 void sendPacket(Device& sender, Device& receiver, PacketType type, bool outOfRange = false)
 {
@@ -135,7 +181,7 @@ void sendPacket(Device& sender, Device& receiver, PacketType type, bool outOfRan
     if (outOfRange)
     {
         std::cout << "(simulated: Device " << (int)receiver.id << " is out of range, nothing arrives)" << std::endl;
-        std::cout << "Device " << (int)sender.id << " waited for an ACK -> NO REPLY" << std::endl;
+        std::cout << "Device " << (int)sender.id << " waited for an ACK, retried once, still nothing -> NO REPLY" << std::endl;
         return;
     }
 
@@ -162,14 +208,15 @@ void showMenu()
     std::cout << "6. Device 2 - send SOS to Device 1" << std::endl;
     std::cout << "7. Show both devices" << std::endl;
     std::cout << "8. Device 1 - send to Device 2 while it's out of range" << std::endl;
+    std::cout << "9. Device 1 - send to Device 2, first ACK gets lost (retry)" << std::endl;
     std::cout << "0. Exit" << std::endl;
     std::cout << "Choose: ";
 }
 
 int main()
 {
-    Device device1 = {1, 0, 0};
-    Device device2 = {2, 0, 0};
+    Device device1 = {1, 0, 0, {}, false};
+    Device device2 = {2, 0, 0, {}, false};
 
     int choice = -1;
 
@@ -204,6 +251,10 @@ int main()
         else if (choice == 6)
         {
             sendPacket(device2, device1, SOS_MESSAGE);
+        }
+        else if (choice == 9)
+        {
+            sendWithLostAck(device1, device2);
         }
         else if (choice == 8)
         {

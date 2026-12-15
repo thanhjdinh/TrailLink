@@ -410,7 +410,7 @@ The message list comes from `include/Packet.h`, the same list the real firmware 
 | Spreading factor (SF) | how long each symbol is stretched. Higher = longer range but slower. Using **SF10** |
 | Bandwidth (BW) | how wide a slice of spectrum the signal uses. Narrower = more sensitive but slower. Using **125 kHz** |
 | Coding rate (CR) | extra error-correction bits. Using **4/5** (the lightest) |
-| Sync word | a "network ID" byte. Using **0x12** (private), so the boards ignore LoRaWAN/Meshtastic traffic |
+| Sync word | a "network ID" byte the radio checks before accepting a packet. Using **0x12**, which filters out LoRaWAN (0x34) and Meshtastic (0x2B) traffic. It is **not** private: 0x12 is the common default for hobby LoRa, so other hobby devices can use it too. That's why the firmware also checks every packet's length and fields |
 | TX power | **10 dBm** from the SX1262. The front end amplifies it by roughly another 10 dB (that number is measured for the V4.2's amplifier; Heltec doesn't publish it for the V4.3). Moderate on purpose |
 | TCXO | the radio's reference clock. The V4 uses 1.8 V (from the Meshtastic V4 file) |
 
@@ -499,7 +499,7 @@ byte 4  sequence (high byte)
 
 **ACK (delivery confirm):** when a unit receives a NORMAL, SOS or PING packet, it automatically sends back an ACK with the **same message code and sequence number**. The sender matches the sequence number to know exactly which packet got through. ACKs are never ACKed (no loops). "Delivered" means the other unit's **radio** got it, not that a person read it.
 
-Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, but it changes length and needs parsing (splitting on commas, converting to numbers, handling junk). Fixed bytes are shorter (less airtime), and the receiver can reject anything that isn't exactly 5 bytes with valid values. `packetToBytes()` and `bytesToPacket()` in `Packet.h` are each about 10 lines, and `sim/packet_tests.cpp` tests them on the PC (22/22 pass). The struct isn't sent directly because the compiler can add hidden padding bytes inside a struct.
+Why 5 raw bytes instead of a text string like `1,2,7,0`: text is easy to read, but it changes length and needs parsing (splitting on commas, converting to numbers, handling junk). Fixed bytes are shorter (less airtime), and the receiver can reject anything that isn't exactly 5 bytes with valid values. `packetToBytes()` and `bytesToPacket()` in `Packet.h` are each about 10 lines, and `sim/packet_tests.cpp` tests them on the PC (27/27 pass). The struct isn't sent directly because the compiler can add hidden padding bytes inside a struct.
 
 ### 7.2 Startup sequence
 
@@ -519,8 +519,8 @@ Tip: if you power both units at the exact same moment, their startup pings can c
 
 | Feature | How it works | Timing |
 |---------|--------------|--------|
-| Delivery confirm | after SEND the screen shows `SENT / waiting for reply...`, then `DELIVERED` if the ACK comes back, or `NO REPLY` if it doesn't. No automatic retry; press SEND again | waits up to 3 s |
-| Repeating SOS | hold SOS 2 s: `SOS SENDING`. It resends every 30 s (each try gets a new sequence number) until an ACK comes back, then shows `SOS REACHED UNIT B`. Hold SOS 2 s again to cancel. NEXT and SEND are ignored while SOS is active | 30 s between tries, no limit |
+| Delivery confirm | after SEND the screen shows `SENT / waiting for reply...`, then `DELIVERED` if the ACK comes back. If no ACK comes back in 3 s, it resends the **same** packet once (same sequence number, screen says `no reply, retrying...`). If that also gets nothing: `NO REPLY`. If only the ACK was lost, the receiver gets the same message twice: it ACKs both times but only shows it once | 3 s wait, 1 retry, so NO REPLY after about 6-7 s |
+| Repeating SOS | hold SOS 2 s: `SOS SENDING`. It resends every 30 s (each try gets a new sequence number) until an ACK comes back, then shows `SOS REACHED UNIT B`. **Hold SOS 4 s** to cancel (longer than sending, so it's hard to cancel by accident). NEXT and SEND are ignored while SOS is active | 30 s between tries, no limit |
 | Range test | **hold NEXT 3 s** (or type `r`). This unit sends a PING every 3 s and counts the ACKs: `RANGE TEST (pinging) 17/20 85%`, plus RSSI/SNR of the replies. The other unit switches to `RANGE TEST (replying)` by itself and shows how many pings it heard out of how many were sent (worked out from the gap in sequence numbers) plus RSSI/SNR. Press any button on the pinging unit to stop | ping every 3 s; the replying screen goes home 10 s after the last ping |
 
 ### 7.4 What to test
@@ -533,21 +533,23 @@ Tip: if you power both units at the exact same moment, their startup pings can c
 | S4 | Time from power-on to home screen | about 6-7 s: ____ s | |
 | F1 | After startup | home: `TRAILLINK Unit A`, selected message, `Radio: Ready` | |
 | F2 | NEXT on A | message changes, wraps after Stay Put | |
-| F3 | SEND on A | A: `SENT`, then `DELIVERED` within a second or two. B: `FROM UNIT A` + message + RSSI, then home with `Last: A ...` | |
+| F3 | SEND on A | A: `SENT`, then `DELIVERED` within a second or two. B: `FROM UNIT A` + message + RSSI + `press any button`. **It stays there** until a button is pressed on B; then home shows `Last: A ...` | |
 | F4 | SEND on B | same, reversed | |
-| F5 | Unplug B, SEND on A | A: `SENT`, then `NO REPLY` after about 3 s | |
+| F5 | Unplug B, SEND on A | A: `SENT`, about 3 s later `no reply, retrying...`, about 3 s after that `NO REPLY`. Serial shows two `TX` lines with the **same** sequence number | |
 | F6 | Tap SOS on A | `HOLD FOR SOS`, then home. **Nothing sent** | |
 | F7 | Hold SOS on A 2 s | A: `SOS SENDING`, then `SOS REACHED UNIT B`. B: `!! SOS !!` / `FROM UNIT A`, LED blinking, stays until a button is pressed | |
 | F8 | Press any button on B | alert clears. That press does nothing else | |
 | F9 | Unplug B, hold SOS on A | A: `SOS SENDING`, `try 1`, countdown to 30 s, then `try 2`... Plug B back in: next try gets `SOS REACHED UNIT B` | |
-| F10 | SOS running on A, hold SOS 2 s | `CANCEL SOS?`, then home. No more tries in serial | |
+| F10 | SOS running on A, hold SOS 4 s | `CANCEL SOS?` / `keep holding 4 s`, then home. No more tries in serial. Letting go after 2-3 s does **not** cancel | |
 | F11 | Hold NEXT 3 s on A | A: `RANGE TEST (pinging)` and the count goes up every 3 s. B: `RANGE TEST (replying)` | |
 | F12 | Press any button on A | range test stops. Serial prints the final score. B goes home about 10 s later | |
+| F13 | Received message on B, wait 30 s | message is still on B's screen. Any button clears it, and that press does nothing else | |
+| F14 | Duplicate check (hard to cause on purpose) | if B's serial ever shows `Duplicate of seq ... ACKed again, not shown`, B showed that message only once. Note it if you see it | |
 
 Serial commands (115200): `n` NEXT, `s` SEND, `o` SOS start/cancel, `r` range test start/stop, `c` counters.
 
 **CHECKPOINT 7**
-- [ ] S1-S4 and F1-F12 pass on both units
+- [ ] S1-S4 and F1-F13 pass on both units
 
 ---
 

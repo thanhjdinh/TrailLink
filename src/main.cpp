@@ -5,15 +5,15 @@
 //   NEXT button   -> move to the next preset message
 //   SEND button   -> send the selected message over lora
 //                    the other unit replies automatically (ACK), so the screen shows
-//                    "DELIVERED" or "NO REPLY"
+//                    "DELIVERED" or, after one automatic retry, "NO REPLY"
 //   SOS button    -> hold for 2 seconds to send an sos
 //                    the sos repeats every 30 s until the other unit acknowledges it
-//                    hold SOS again for 2 s to cancel it
+//                    hold SOS again for 4 s to cancel it (longer so it's hard to cancel by accident)
 //   hold NEXT 3 s -> range test mode: sends a ping every 3 s, the other unit replies,
 //                    both screens show the live success rate and signal strength
 //                    press any button to stop
-//   any received message shows up on the oled with who sent it
-//   a received sos stays on screen (and the led blinks) until a button is pressed
+//   any received message stays on the oled until a button is pressed
+//   a received sos does too, and the led blinks
 //
 // the two boards run the same code, the only difference is DEVICE_ID
 // (set in platformio.ini, unitA = 1 and unitB = 2)
@@ -44,16 +44,17 @@ const float LORA_FREQUENCY = 915.0;    // MHz, US 902-928 band
 const float LORA_BANDWIDTH = 125.0;    // kHz
 const int LORA_SPREADING = 10;         // SF10
 const int LORA_CODING_RATE = 5;        // 4/5
-const int LORA_SYNC_WORD = 0x12;       // private sync word, so we ignore lorawan / meshtastic traffic
+const int LORA_SYNC_WORD = 0x12;       // filters out lorawan / meshtastic. NOT private, 0x12 is the common hobby default
 const int LORA_TX_POWER = 10;          // dBm out of the sx1262. the front end adds roughly +10 dB on top
 const int LORA_PREAMBLE = 8;
 
 // ---------------- timing ----------------
 
 const unsigned long DEBOUNCE_MS = 30;
-const unsigned long SOS_HOLD_MS = 2000;        // hold sos this long to send (or cancel)
+const unsigned long SOS_HOLD_MS = 2000;        // hold sos this long to send
+const unsigned long SOS_CANCEL_HOLD_MS = 4000; // and this long to cancel one that's running
 const unsigned long RANGE_HOLD_MS = 3000;      // hold NEXT this long for range test mode
-const unsigned long MESSAGE_SCREEN_MS = 4000;  // how long sent / received screens stay up
+const unsigned long MESSAGE_SCREEN_MS = 4000;  // how long the sent screen stays up after the result
 const unsigned long ACK_TIMEOUT_MS = 3000;     // give up waiting for an ack after this
 const unsigned long SOS_REPEAT_MS = 30000;     // resend an un-acked sos this often
 const unsigned long PING_INTERVAL_MS = 3000;   // range test ping rate
@@ -109,6 +110,7 @@ enum SendStatus
 Packet lastSent;
 SendStatus sendStatus = STATUS_WAITING;
 bool waitingForAck = false;       // true until the ack comes back or times out
+bool retried = false;             // already resent once?
 unsigned long sendTime = 0;
 
 // my sos
@@ -121,6 +123,7 @@ unsigned long sosLastSendTime = 0;
 // last thing received
 Packet lastReceived;
 bool haveReceived = false;
+unsigned long lastReceivedTime = 0;  // for spotting duplicates
 float lastRSSI = 0;
 float lastSNR = 0;
 
@@ -315,7 +318,11 @@ void drawSentScreen()
     display.drawString(0, 22, getMessageText(lastSent.messageCode));
     display.drawString(0, 36, "Seq #" + String(lastSent.sequenceNumber));
 
-    if (sendStatus == STATUS_WAITING)
+    if (sendStatus == STATUS_WAITING && retried)
+    {
+        display.drawString(0, 50, "no reply, retrying...");
+    }
+    else if (sendStatus == STATUS_WAITING)
     {
         display.drawString(0, 50, "waiting for reply...");
     }
@@ -338,7 +345,7 @@ void drawReceivedScreen()
 
     display.setFont(ArialMT_Plain_10);
     display.drawString(0, 38, "RSSI " + String(lastRSSI, 0) + " dBm");
-    display.drawString(0, 52, "Seq #" + String(lastReceived.sequenceNumber));
+    display.drawString(0, 52, "press any button");
     display.display();
 }
 
@@ -352,7 +359,7 @@ void drawSOSHoldScreen()
     {
         display.drawString(64, 10, "CANCEL SOS?");
         display.setFont(ArialMT_Plain_10);
-        display.drawString(64, 40, "keep holding to cancel");
+        display.drawString(64, 40, "keep holding 4 s to cancel");
     }
     else
     {
@@ -391,7 +398,7 @@ void drawSOSSendingScreen()
             secondsLeft = (SOS_REPEAT_MS - sinceLast) / 1000;
         }
         display.drawString(64, 34, "resend in " + String(secondsLeft) + " s");
-        display.drawString(64, 48, "hold SOS to cancel");
+        display.drawString(64, 48, "hold SOS 4 s to cancel");
     }
     display.display();
 }
@@ -517,19 +524,11 @@ void goHome()
     }
 }
 
-// sent / received screens go back home by themselves after a few seconds
-// the sos alert does NOT, someone has to press a button
+// the sent screen goes back home by itself a few seconds after the result
+// received messages and sos alerts do NOT, someone has to press a button
 void checkScreenTimeout()
 {
     if (screenMode == SCREEN_SENT && sendStatus != STATUS_WAITING)
-    {
-        if (millis() - screenStartTime > MESSAGE_SCREEN_MS)
-        {
-            goHome();
-        }
-    }
-
-    if (screenMode == SCREEN_RECEIVED)
     {
         if (millis() - screenStartTime > MESSAGE_SCREEN_MS)
         {
@@ -639,6 +638,8 @@ void sendSelectedMessage()
 {
     lastSent = buildPacket(NORMAL_MESSAGE, (uint8_t)selectedIndex);
 
+    retried = false;
+
     if (sendLoRaMessage(lastSent))
     {
         sendStatus = STATUS_WAITING;
@@ -703,8 +704,23 @@ void checkSOSRepeat()
 }
 
 // a normal message that never got an ack
+// first time: resend the exact same packet (same sequence number) once
+// second time: give up and show NO REPLY
 void checkAckTimeout()
 {
+    if (waitingForAck && millis() - sendTime > ACK_TIMEOUT_MS && !retried)
+    {
+        retried = true;
+        Serial.printf("No ack for seq %u, retrying once\n", lastSent.sequenceNumber);
+        sendLoRaMessage(lastSent);
+        sendTime = millis();
+        if (screenMode == SCREEN_SENT)
+        {
+            updateOLED();
+        }
+        return;
+    }
+
     if (waitingForAck && millis() - sendTime > ACK_TIMEOUT_MS)
     {
         waitingForAck = false;
@@ -843,8 +859,8 @@ void handlePing(Packet p)
 
     // a single ping is just the other unit's startup check, so only switch to the
     // range test screen once a second ping shows a real test is running
-    // also don't cover up an sos
-    if (pingsHeard >= 2 && screenMode != SCREEN_SOS_ALERT)
+    // also don't cover up an sos or a message nobody has looked at yet
+    if (pingsHeard >= 2 && screenMode != SCREEN_SOS_ALERT && screenMode != SCREEN_RECEIVED)
     {
         if (screenMode == SCREEN_RANGE_REPLY)
         {
@@ -908,10 +924,19 @@ void receiveLoRaMessage()
         return;
     }
 
-    // normal or sos: remember it, reply with an ack, show it
+    // normal or sos: always ack it (even a repeat, since my last ack might be the thing that got lost)
+    sendAck(p);
+
+    // ...but don't show the same message twice
+    if (isDuplicate(p, lastReceived, haveReceived, millis() - lastReceivedTime))
+    {
+        Serial.printf("Duplicate of seq %u (my ack was probably lost), ACKed again, not shown\n", p.sequenceNumber);
+        return;
+    }
+
     lastReceived = p;
     haveReceived = true;
-    sendAck(p);
+    lastReceivedTime = millis();
 
     if (p.type == SOS_MESSAGE)
     {
@@ -951,6 +976,18 @@ void handleButtons()
         return;
     }
 
+    // a received message stays up until any button is pressed, and that press does nothing else
+    if (screenMode == SCREEN_RECEIVED)
+    {
+        if (anyButtonJustPressed())
+        {
+            sosButton.holdUsed = true;
+            nextButton.holdUsed = true;
+            goHome();
+        }
+        return;
+    }
+
     // "sos reached" screen: any button goes back home
     if (screenMode == SCREEN_SOS_SENDING && sosAcked)
     {
@@ -976,13 +1013,19 @@ void handleButtons()
         return;
     }
 
-    // ---- sos button: hold 2 s to start, or hold 2 s to cancel one that's running ----
+    // ---- sos button: hold 2 s to start, or hold 4 s to cancel one that's running ----
     if (sosButton.justPressed && !sosButton.holdUsed)
     {
         changeScreen(SCREEN_SOS_HOLD);
     }
 
-    if (sosButton.isDown && !sosButton.holdUsed && millis() - sosButton.pressStartTime >= SOS_HOLD_MS)
+    unsigned long holdNeeded = SOS_HOLD_MS;
+    if (sosActive)
+    {
+        holdNeeded = SOS_CANCEL_HOLD_MS;
+    }
+
+    if (sosButton.isDown && !sosButton.holdUsed && millis() - sosButton.pressStartTime >= holdNeeded)
     {
         sosButton.holdUsed = true;
         if (sosActive)
