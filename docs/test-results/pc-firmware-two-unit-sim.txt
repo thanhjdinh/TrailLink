@@ -1,0 +1,86 @@
+--- A: NEXT -> Need Help
+--- A: SEND (B should show it and ACK, A shows DELIVERED)
+--- B: any button clears the received message
+--- B: NEXT -> Need Help
+--- B: NEXT -> Heading Back
+--- B: SEND
+--- A: clear received message
+--- A: hold SOS 2.5 s
+--- B: any button clears the SOS alert
+--- A: clear SOS REACHED
+--- A: hold NEXT 3.5 s -> range test
+--- A: stop range test
+--- distance 64 km: out of range
+--- A: SEND (should end in NO REPLY)
+--- A: counters
+--- B: counters
+
+===== Unit A serial =====
+
+TrailLink starting, Unit A (ID 1)
+Self test: display OK
+Board revision: V4.3 (KCT8103L front end)
+Radio ready, listening
+Self test: battery 3.95 V
+Self test: buttons OK
+TX,3,0,0,I'm OK
+RX,2,2,0,0,I'm OK,-72.7,12.0
+Unit B found, RSSI -72.7 dBm
+TX,0,1,0,I'm OK
+RX,2,2,1,0,I'm OK,-74.9,12.0
+DELIVERED,1,416,0
+RX,0,2,1,2,Heading Back,-74.8,12.0
+TX,2,1,2,Heading Back
+SOS started
+TX,1,2,99,SOS
+RX,2,2,2,99,SOS,-72.8,12.0
+SOS ACKNOWLEDGED after 1 tries
+Range test started
+TX,3,3,0,I'm OK
+RX,2,2,3,0,I'm OK,-73.7,12.0
+PONG,3,-73.7,12.0,1,1
+TX,3,4,0,I'm OK
+RX,2,2,4,0,I'm OK,-72.5,12.0
+PONG,4,-72.5,12.0,2,2
+TX,3,5,0,I'm OK
+RX,2,2,5,0,I'm OK,-73.9,12.0
+PONG,5,-73.9,12.0,3,3
+Range test stopped: 3 of 3 replies (100%)
+TX,0,6,0,I'm OK
+No ack for seq 6, retrying once
+TX,0,6,0,I'm OK
+NO REPLY for seq 6
+Unit A  sent: 9  received: 7  last RSSI: -73.9 dBm  battery: 3.95 V
+Range test: 3 of 3 pings answered
+Delivery time: 1 delivered, average 416 ms, max 416 ms
+
+===== Unit B serial =====
+
+TrailLink starting, Unit B (ID 2)
+Self test: display OK
+Board revision: V4.3 (KCT8103L front end)
+Radio ready, listening
+Self test: battery 3.95 V
+Self test: buttons OK
+TX,3,0,0,I'm OK
+Unit A not in range
+RX,3,1,0,0,I'm OK,-72.5,12.0
+TX,2,0,0,I'm OK
+RX,0,1,1,0,I'm OK,-74.4,12.0
+TX,2,1,0,I'm OK
+TX,0,1,2,Heading Back
+RX,2,1,1,2,Heading Back,-75.2,12.0
+DELIVERED,1,415,0
+RX,1,1,2,99,SOS,-74.7,12.0
+TX,2,2,99,SOS
+RX,3,1,3,0,I'm OK,-73.6,12.0
+TX,2,3,0,I'm OK
+RX,3,1,4,0,I'm OK,-73.5,12.0
+TX,2,4,0,I'm OK
+RX,3,1,5,0,I'm OK,-72.4,12.0
+TX,2,5,0,I'm OK
+Unit B  sent: 8  received: 7  last RSSI: -72.4 dBm  battery: 3.95 V
+Range test: 0 of 0 pings answered
+Delivery time: 1 delivered, average 415 ms, max 415 ms
+
+Full logs: traillink_unitA.log, traillink_unitB.log

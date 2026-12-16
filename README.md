@@ -49,6 +49,8 @@ include/Packet.h      packet format + preset messages (shared by firmware and si
 include/HeltecV4.h    board pins + radio front-end setup (set R2 / R8 here)
 include/Logo.h        32x32 startup logo bitmap
 sim/                  PC programs: packet tests, two-device simulation, first demo
+                      firmware_sim/: the real firmware x2 over a simulated LoRa link
+benchtwin/            one unit in the BenchTwin online simulator
 docs/                 report PDF, project review, hardware setup guide + test tables
                       traceability-matrix.md: every DS/SV spec -> code -> test -> result
                       test-results/: saved test output (PC tests so far)
@@ -74,4 +76,12 @@ g++ -std=c++17 -Wall -Wextra sim/packet_tests.cpp -o sim/packet_tests
 
 g++ -std=c++17 -Wall -Wextra sim/two_device_sim.cpp -o sim/two_device_sim
 ./sim/two_device_sim
+```
+
+Two units running the real firmware over a simulated LoRa link, with both screens in the terminal
+(see `sim/firmware_sim/README.md`):
+
+```
+g++ -std=c++17 -O1 -pthread -Isim/firmware_sim/mock -Iinclude sim/firmware_sim/*.cpp -o sim/firmware_sim/traillink_sim
+./sim/firmware_sim/traillink_sim
 ```
