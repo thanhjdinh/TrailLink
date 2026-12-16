@@ -4,6 +4,18 @@
 //      (BenchTwin takes a single sketch)
 //   2. the OLED goes through a small adapter on Adafruit_SSD1306 (SSD1306Wire isn't simulated)
 //   3. the battery reading uses analogRead instead of analogReadMilliVolts
+//   4. unitText() instead of String(unitLetter(...)), which BenchTwin prints as a number
+//   5. Unit B stand-in: BenchTwin's free plan runs one board, and its "LoRa radio nearby"
+//      card can only send text. So this build also accepts a packet typed as hex text
+//      (5 bytes, e.g. "00 02 01 00 00") and treats it exactly like the binary packet.
+//      After each send, the serial monitor prints the ACK that Unit B would send back.
+//      Paste it into the card's "Text to send to the board" box within 3 s (6 s with the retry).
+//
+//   Unit B packets to paste into the LoRa card (type, sender, code, seq low, seq high):
+//     Unit B sends "Need Help"     00 02 01 00 00   (change the 4th byte for a new message)
+//     Unit B sends "On My Way"     00 02 05 01 00
+//     Unit B sends SOS             01 02 63 02 00   (63 hex = 99 = SOS code)
+//     Unit B answers a range ping  02 02 00 <seq> 00 (printed for you after each ping)
 // Bench stand-in for the Heltec V4: ESP32-S3-DevKitC-1-N8R2 + SX1262 module + 0.96" SSD1306 OLED,
 // wired to the same GPIOs as the Heltec board (see HeltecV4.h section below).
 // Set DEVICE_ID to 2 to make this board Unit B.
@@ -699,6 +711,14 @@ char unitLetter(uint8_t id)
     return '?';
 }
 
+// BenchTwin: String(char) turns the letter into its number there ('A' -> "65"),
+// so build the one-letter String from a char array instead
+String unitText(uint8_t id)
+{
+    char text[2] = { unitLetter(id), 0 };
+    return String(text);
+}
+
 // with only two units, the "other" one is whichever i'm not
 uint8_t otherUnitID()
 {
@@ -728,7 +748,7 @@ void drawHomeScreen()
 
     // top line: name, unit, battery
     display.setFont(ArialMT_Plain_10);
-    display.drawString(0, 0, "TRAILLINK  Unit " + String(unitLetter(myDeviceID)));
+    display.drawString(0, 0, "TRAILLINK  Unit " + unitText(myDeviceID));
     display.setTextAlignment(TEXT_ALIGN_RIGHT);
     display.drawString(127, 0, String(batteryVoltage, 1) + "V");
     display.setTextAlignment(TEXT_ALIGN_LEFT);
@@ -756,7 +776,7 @@ void drawHomeScreen()
 
     if (haveReceived)
     {
-        String last = "Last: " + String(unitLetter(lastReceived.senderID)) + " " + getMessageText(lastReceived.messageCode);
+        String last = "Last: " + unitText(lastReceived.senderID) + " " + getMessageText(lastReceived.messageCode);
         display.drawString(0, 52, last);
     }
     else
@@ -817,7 +837,7 @@ void drawReceivedScreen()
     display.clear();
     display.setTextAlignment(TEXT_ALIGN_LEFT);
     display.setFont(ArialMT_Plain_10);
-    display.drawString(0, 0, "FROM UNIT " + String(unitLetter(lastReceived.senderID)));
+    display.drawString(0, 0, "FROM UNIT " + unitText(lastReceived.senderID));
 
     display.setFont(ArialMT_Plain_16);
     display.drawString(0, 14, getMessageText(lastReceived.messageCode));
@@ -859,7 +879,7 @@ void drawSOSSendingScreen()
     {
         // the ack only proves the other unit's radio got it, not that a person saw it
         display.drawString(64, 0, "SOS REACHED");
-        display.drawString(64, 18, "UNIT " + String(unitLetter(otherUnitID())));
+        display.drawString(64, 18, "UNIT " + unitText(otherUnitID()));
         display.setFont(ArialMT_Plain_10);
         display.drawString(64, 40, "after " + String(sosAttempts) + " tries");
         display.drawString(64, 52, "press any button");
@@ -894,7 +914,7 @@ void drawSOSAlertScreen()
     display.drawString(64, 1, "!! SOS !!");
     display.setColor(WHITE);
 
-    display.drawString(64, 22, "FROM UNIT " + String(unitLetter(lastReceived.senderID)));
+    display.drawString(64, 22, "FROM UNIT " + unitText(lastReceived.senderID));
     display.setFont(ArialMT_Plain_10);
     display.drawString(64, 40, "RSSI " + String(lastRSSI, 0) + " dBm");
     display.drawString(64, 52, "press any button");
@@ -942,7 +962,7 @@ void drawRangeReplyScreen()
 
     display.setFont(ArialMT_Plain_10);
     display.drawString(0, 32, "RSSI " + String(lastPingRSSI, 0) + "  SNR " + String(lastPingSNR, 1));
-    display.drawString(0, 50, "from unit " + String(unitLetter(pingSenderID)));
+    display.drawString(0, 50, "from unit " + unitText(pingSenderID));
     display.display();
 }
 
@@ -1105,6 +1125,12 @@ bool sendLoRaMessage(Packet p)
         packetsSent++;
         // log line for test records: TX,type,seq,code,text
         Serial.printf("TX,%u,%u,%u,%s\n", p.type, p.sequenceNumber, p.messageCode, getMessageText(p.messageCode));
+        // BenchTwin only: what Unit B would answer, ready to paste into the LoRa card
+        if (p.type != ACK_MESSAGE)
+        {
+            Serial.printf("  Unit B ACK to paste: 02 %02X %02X %02X %02X\n", otherUnitID(), p.messageCode,
+                          p.sequenceNumber & 0xFF, (p.sequenceNumber >> 8) & 0xFF);
+        }
         return true;
     }
 
@@ -1364,6 +1390,45 @@ void handlePing(Packet p)
     }
 }
 
+// BenchTwin only: turn hex text from the LoRa card ("00 02 01 00 00") into bytes, in place.
+// Returns the new length, or the old one if the payload isn't hex text (a real binary packet).
+size_t hexTextToBytes(uint8_t* bytes, size_t length)
+{
+    uint8_t out[64];
+    size_t count = 0;
+    int high = -1;
+    for (size_t i = 0; i < length; i++)
+    {
+        char c = (char)bytes[i];
+        int value = -1;
+        if (c >= '0' && c <= '9') value = c - '0';
+        else if (c >= 'a' && c <= 'f') value = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F') value = c - 'A' + 10;
+        else if (c == ' ' || c == ',' || c == '\r' || c == '\n') continue;
+        else return length;   // not hex text
+        if (high < 0)
+        {
+            high = value;
+        }
+        else
+        {
+            if (count >= sizeof(out)) return length;
+            out[count] = (uint8_t)(high * 16 + value);
+            count++;
+            high = -1;
+        }
+    }
+    if (count == 0 || high >= 0)
+    {
+        return length;
+    }
+    for (size_t i = 0; i < count; i++)
+    {
+        bytes[i] = out[i];
+    }
+    return count;
+}
+
 void receiveLoRaMessage()
 {
     packetWaiting = false;
@@ -1380,6 +1445,9 @@ void receiveLoRaMessage()
         Serial.printf("RX error, code %d\n", state);
         return;
     }
+
+    // BenchTwin only: the LoRa card (standing in for Unit B) sends packets as hex text
+    length = hexTextToBytes(bytes, length);
 
     Packet p;
     if (!bytesToPacket(bytes, length, p))
@@ -1675,7 +1743,7 @@ void setupOLED()
     display.setFont(ArialMT_Plain_16);
     display.drawString(64, 32, "TRAILLINK");
     display.setFont(ArialMT_Plain_10);
-    display.drawString(64, 52, "Unit " + String(unitLetter(myDeviceID)));
+    display.drawString(64, 52, "Unit " + unitText(myDeviceID));
     display.display();
 }
 
@@ -1756,7 +1824,7 @@ void runSelfTest()
 // send one ping and see if the other unit answers
 void findOtherUnit()
 {
-    String other = "Unit " + String(unitLetter(otherUnitID()));
+    String other = "Unit " + unitText(otherUnitID());
 
     display.clear();
     display.setTextAlignment(TEXT_ALIGN_CENTER);
