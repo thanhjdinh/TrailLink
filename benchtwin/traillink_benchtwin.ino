@@ -763,15 +763,15 @@ void drawHomeScreen()
     {
         display.drawString(0, 38, "Radio: Ready");
     }
+    else
+    {
+        display.drawString(0, 38, "Radio: ERROR");
+    }
     if (batteryLow)
     {
         display.setTextAlignment(TEXT_ALIGN_RIGHT);
         display.drawString(127, 38, "LOW BATTERY");
         display.setTextAlignment(TEXT_ALIGN_LEFT);
-    }
-    else
-    {
-        display.drawString(0, 38, "Radio: ERROR");
     }
 
     if (haveReceived)
