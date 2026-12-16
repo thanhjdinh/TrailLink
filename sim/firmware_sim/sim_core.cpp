@@ -169,6 +169,9 @@ int SX1262::begin(float freq, float bw, int sf, int cr, int syncWord, int power,
 int SX1262::startReceive()
 {
     listening = true;
+    // like the real SX1262: restarting receive clears the last packet's status
+    lastRSSI = 0;
+    lastSNR = 0;
     return RADIOLIB_ERR_NONE;
 }
 

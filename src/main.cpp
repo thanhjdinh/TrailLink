@@ -919,6 +919,10 @@ void receiveLoRaMessage()
     size_t length = radio.getPacketLength();
     int state = radio.readData(bytes, length);
 
+    // read signal strength now: startReceive() clears the packet status, so RSSI/SNR would read 0 after it
+    lastRSSI = radio.getRSSI();
+    lastSNR = radio.getSNR();
+
     // go right back to listening
     radio.startReceive();
 
@@ -942,8 +946,6 @@ void receiveLoRaMessage()
         return;
     }
 
-    lastRSSI = radio.getRSSI();
-    lastSNR = radio.getSNR();
     packetsReceived++;
 
     // log line for test records: RX,type,from,seq,code,text,rssi,snr
