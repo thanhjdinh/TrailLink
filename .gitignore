@@ -14,3 +14,7 @@ sim/packet_tests
 # os junk
 .DS_Store
 Thumbs.db
+sim/firmware_sim/traillink_sim
+sim/firmware_sim/traillink_sim.exe
+traillink_unitA.log
+traillink_unitB.log
