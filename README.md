@@ -48,12 +48,13 @@ src/bringup/          small hardware tests, one per bring-up step (step1 ... ste
 include/Packet.h      packet format + preset messages (shared by firmware and sims)
 include/HeltecV4.h    board pins + radio front-end setup (set R2 / R8 here)
 include/Logo.h        32x32 startup logo bitmap
-sim/                  PC programs: packet tests, two-device simulation, first demo
+sim/                  PC programs: packet tests, two-device protocol simulation
                       firmware_sim/: the real firmware x2 over a simulated LoRa link
 benchtwin/            one unit in the BenchTwin online simulator
 docs/                 report PDF, project review, hardware setup guide + test tables
                       traceability-matrix.md: every DS/SV spec -> code -> test -> result
                       test-results/: saved test output (PC tests so far)
+                      schematic/: KiCad project (kicad/) + PNG/PDF wiring and system diagrams
 ```
 
 ## Flash the boards
