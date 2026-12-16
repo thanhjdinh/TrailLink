@@ -5,7 +5,8 @@
 //   2. the OLED goes through a small adapter on Adafruit_SSD1306 (SSD1306Wire isn't simulated)
 //   3. the battery reading uses analogRead instead of analogReadMilliVolts
 //   4. unitText() instead of String(unitLetter(...)), which BenchTwin prints as a number
-//   5. packets are read with readData(String), since getPacketLength() isn't simulated
+//   5. packets are read with readData(String), and RSSI / SNR of received packets read 0:
+//      getPacketLength(), getRSSI() and getSNR() crash BenchTwin 3.81.06 (an internal simulator error)
 //   6. Unit B stand-in: BenchTwin's free plan runs one board, and its "LoRa radio nearby"
 //      card can only send text. So this build also accepts a packet typed as hex text
 //      (5 bytes, e.g. "00 02 01 00 00") and treats it exactly like the binary packet.
@@ -1435,7 +1436,7 @@ void receiveLoRaMessage()
     packetWaiting = false;
 
     uint8_t bytes[256];
-    // BenchTwin: radio.getPacketLength() isn't simulated, so read the packet as a String
+    // BenchTwin: radio.getPacketLength() crashes the simulator, so read the packet as a String
     // (the real firmware does: length = radio.getPacketLength(); radio.readData(bytes, length);)
     String text;
     int state = radio.readData(text);
@@ -1475,8 +1476,11 @@ void receiveLoRaMessage()
         return;
     }
 
-    lastRSSI = radio.getRSSI();
-    lastSNR = radio.getSNR();
+    // BenchTwin: getRSSI() / getSNR() (and getPacketLength()) stop the simulator with an internal
+    // error in BenchTwin 3.81.06, so RSSI and SNR of received packets read 0 here.
+    // The real firmware does: lastRSSI = radio.getRSSI(); lastSNR = radio.getSNR();
+    lastRSSI = 0;
+    lastSNR = 0;
     packetsReceived++;
 
     // log line for test records: RX,type,from,seq,code,text,rssi,snr
