@@ -1,14 +1,13 @@
 # sim/packet_tests.cpp output
 # built with: g++ -std=c++17 -Iinclude sim/packet_tests.cpp -o packet_tests
-# run on: 2026-12-15 (PC only, no hardware), commit base 5e10aeb
+# run on: 2026-12-18 (PC only, no hardware), after removing the sixth preset
 
 TrailLink packet tests
 
-  PASS  there are 6 presets
+  PASS  there are 5 presets
   PASS  code 0 is I'm OK
   PASS  code 4 is Stay Put
-  PASS  code 5 is On My Way
-  PASS  NEXT cycles through all 6 and wraps to I'm OK
+  PASS  NEXT cycles through all 5 and wraps to I'm OK
   PASS  code 2 decodes to Heading Back
   PASS  code 99 decodes to SOS
   PASS  bad code gives Unknown
@@ -20,6 +19,7 @@ TrailLink packet tests
   PASS  rejects a packet that is too long
   PASS  rejects an unknown packet type
   PASS  rejects a normal packet with code 9
+  PASS  rejects a normal packet with code 5 (one past the last preset)
   PASS  rejects an SOS packet without code 99
   PASS  rejects a normal packet with code 99
   PASS  ACK packet decodes back exactly

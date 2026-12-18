@@ -82,7 +82,7 @@ No other board names (other than the Wireless Tracker and V4) appear anywhere, a
 
 5 bytes on air when packed by hand. Optional later: ack field, battery %. RSSI is measured by the receiving radio, so it never needs to be in the packet.
 
-**Preset list:** 0 I'm OK, 1 Need Help, 2 Heading Back, 3 Delayed, 4 Stay Put, 5 On My Way, 99 SOS. "On My Way" was added so the other person can answer Need Help or SOS (the automatic Delivered only means the radio got it, not that someone is coming). Need Help = non-urgent (twisted ankle, low on water). SOS = real emergency, repeats until confirmed. Every message fits on one OLED line.
+**Preset list:** 0 I'm OK, 1 Need Help, 2 Heading Back, 3 Delayed, 4 Stay Put, 99 SOS. A sixth preset, "On My Way", was tried on Dec 15 and removed on Dec 18 to keep the design at the five presets used in the report. Need Help = non-urgent (twisted ankle, low on water). SOS = real emergency, repeats until confirmed. Every message fits on one OLED line.
 
 ## 5. Features
 

@@ -1,7 +1,7 @@
 // bring-up step 5: buttons + oled together, still NO radio
 // expected:
 //   startup screen shows TRAILLINK / I'm OK
-//   NEXT  -> Need Help -> Heading Back -> Delayed -> Stay Put -> On My Way -> I'm OK
+//   NEXT  -> Need Help -> Heading Back -> Delayed -> Stay Put -> I'm OK
 //   SEND  -> "Sending..." then "Message Sent" (fake, nothing is transmitted)
 //   hold SOS 2 s -> "SOS ACTIVATED" (fake)
 

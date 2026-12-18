@@ -51,16 +51,15 @@ int main()
     printf("TrailLink packet tests\n\n");
 
     // preset list
-    check(NUM_PRESETS == 6, "there are 6 presets");
+    check(NUM_PRESETS == 5, "there are 5 presets");
     check(strcmp(PRESET_MESSAGES[0], "I'm OK") == 0, "code 0 is I'm OK");
     check(strcmp(PRESET_MESSAGES[4], "Stay Put") == 0, "code 4 is Stay Put");
-    check(strcmp(PRESET_MESSAGES[5], "On My Way") == 0, "code 5 is On My Way");
 
     // NEXT goes through all of them and wraps
     int index = 0;
-    const char* expectedOrder[] = { "Need Help", "Heading Back", "Delayed", "Stay Put", "On My Way", "I'm OK" };
+    const char* expectedOrder[] = { "Need Help", "Heading Back", "Delayed", "Stay Put", "I'm OK" };
     bool orderOK = true;
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 5; i++)
     {
         index = nextIndex(index);
         if (strcmp(PRESET_MESSAGES[index], expectedOrder[i]) != 0)
@@ -68,7 +67,7 @@ int main()
             orderOK = false;
         }
     }
-    check(orderOK, "NEXT cycles through all 6 and wraps to I'm OK");
+    check(orderOK, "NEXT cycles through all 5 and wraps to I'm OK");
 
     // code -> text
     check(strcmp(getMessageText(2), "Heading Back") == 0, "code 2 decodes to Heading Back");
@@ -120,6 +119,9 @@ int main()
 
     uint8_t badCode[PACKET_SIZE] = { NORMAL_MESSAGE, 1, 9, 0, 0 };
     check(!bytesToPacket(badCode, PACKET_SIZE, got), "rejects a normal packet with code 9");
+
+    uint8_t pastLast[PACKET_SIZE] = { NORMAL_MESSAGE, 1, NUM_PRESETS, 0, 0 };  // one past the last preset
+    check(!bytesToPacket(pastLast, PACKET_SIZE, got), "rejects a normal packet with code 5 (one past the last preset)");
 
     uint8_t sosWrongCode[PACKET_SIZE] = { SOS_MESSAGE, 1, 2, 0, 0 };
     check(!bytesToPacket(sosWrongCode, PACKET_SIZE, got), "rejects an SOS packet without code 99");
