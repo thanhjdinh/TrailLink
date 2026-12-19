@@ -1,7 +1,7 @@
 (kicad_sch
   (version 20230121)
   (generator eeschema)
-  (uuid b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b)
+  (uuid 5ad039be-90e3-486a-9242-71b63eb4c8b6)
   (paper "A4")
   (title_block
     (title "TrailLink unit - simple schematic")
@@ -739,7 +739,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid f3b7058f-3049-4ef8-a315-abaff7d04cce)
+    (uuid 1dd05c1b-cf6b-453a-9111-c167c75618cc)
     (property "Reference" "U1"
       (at 149.86 90.06 0)
       (effects
@@ -761,24 +761,24 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "ANT"
-      (uuid fb0a483b-8511-4d6c-bb61-8801f79dabdc))
+      (uuid 8e15771c-3079-44ad-b02e-18b7adda8eb8))
     (pin "BAT+"
-      (uuid a282463f-d61a-4948-98c3-3edb9e917ffe))
+      (uuid df159534-c194-406b-958f-59f419e076ae))
     (pin "BAT-"
-      (uuid 0e7d9ec3-2b2a-48fc-bd52-e5028246c03a))
+      (uuid 1a5e0ed9-f882-4152-9901-a83e06e7994f))
     (pin "J2-13"
-      (uuid 63dcdd83-382c-43eb-8ded-9b990d4017b5))
+      (uuid dbf11723-4529-4642-8394-a24d455b5db4))
     (pin "J3-1"
-      (uuid be6ca3de-eba8-4f62-8702-b0a2e26dd4dc))
+      (uuid 389daf32-5c3e-4a78-9faf-6694fe3be21a))
     (pin "J3-15"
-      (uuid c29d6b5f-e4d5-4223-94d4-408f033e09c9))
+      (uuid e8d6239a-2125-4a24-92f6-ba767fc71ff7))
     (pin "J3-17"
-      (uuid 9ef39849-6aeb-46d3-8ac7-40e67a6928b9))
+      (uuid 9c3204e6-0715-4f83-a2d8-36e3cee1966f))
     (pin "J3-2"
-      (uuid ba296fec-21f7-4ab8-a7b7-20fd0143a2d1))
+      (uuid 5f20706c-1b53-42f5-9974-de92ed8052b8))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "U1")
           (unit 1)))))
   (symbol
@@ -788,7 +788,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 2f79a02c-8bc3-400d-b87d-d3c7a085823a)
+    (uuid 81023261-afe9-4bb2-941c-333e13d0214c)
     (property "Reference" "U2"
       (at 91.44 90.06 0)
       (effects
@@ -810,16 +810,16 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "B+"
-      (uuid 4e890aaa-f0b3-46d3-8670-156bed5bc4f4))
+      (uuid f3a22c1e-8b4b-443b-a9e9-3147454b7895))
     (pin "B-"
-      (uuid d1a15e02-cc2d-459a-9702-a940377c9943))
+      (uuid eef5f0e0-ca01-467f-8c1a-ecc8ed6dff8e))
     (pin "O+"
-      (uuid 768375d7-0fff-4bc2-9a99-bcb6a62b38d2))
+      (uuid 604f1c2b-8d1f-4e18-b4c9-46067a1ad0da))
     (pin "O-"
-      (uuid fa8bd848-3242-4788-bc08-110728e3554e))
+      (uuid 64a0966d-83ec-4489-822f-a7cef4e5de0f))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "U2")
           (unit 1)))))
   (wire
@@ -829,7 +829,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 88f708ae-dbcb-4d58-99e4-bb070cc3ffc4))
+    (uuid e154484e-385e-40da-a524-4c84c5666da3))
   (wire
     (pts
       (xy 102.87 97.79)
@@ -837,7 +837,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid de011d15-1850-4eae-9249-a120de901e8a))
+    (uuid 70da56cb-fbd2-44cc-91d1-85164a8d61e7))
   (wire
     (pts
       (xy 114.30 97.79)
@@ -845,7 +845,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid acd45236-e41e-4cf8-85eb-1e4021b556c4))
+    (uuid 89509a1c-6ec3-4710-827d-53ed3a15f518))
   (symbol
     (lib_id "TL:Battery_Cell")
     (at 58.42 101.60 0)
@@ -853,7 +853,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 805ee6f2-9e17-4776-8ea7-774944d6bad4)
+    (uuid ec9b59cc-fb24-4949-afde-1b9437a6de40)
     (property "Reference" "BT1"
       (at 50.80 100.06 0)
       (effects
@@ -875,12 +875,12 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid ac7c6bb9-c6ca-458f-b346-7ff19af77f50))
+      (uuid a49f0689-5564-40b4-aa03-e9ef3ab1ed09))
     (pin "2"
-      (uuid 2a701488-1c48-4885-899e-2b1885f5d39c))
+      (uuid b4ecc301-ada4-40ca-a0af-464c1f789eff))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "BT1")
           (unit 1)))))
   (wire
@@ -890,7 +890,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 00400b97-056c-4b8d-baaf-48412e831457))
+    (uuid 4b41a827-8aa5-4cb4-bfe8-562255ac2bd4))
   (wire
     (pts
       (xy 58.42 95.25)
@@ -898,7 +898,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 698e0840-5498-4d23-88c5-eb4f0d8c4714))
+    (uuid a2f6a3cc-c6da-424f-89bb-5e42ec250a55))
   (wire
     (pts
       (xy 80.01 97.79)
@@ -906,7 +906,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid f43058e5-4587-43c8-b86f-19243e4319b6))
+    (uuid 394609b7-9b8b-40fd-89ac-79455acce5f1))
   (wire
     (pts
       (xy 66.04 97.79)
@@ -914,7 +914,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 3396d4ec-5620-40bd-8dde-b30f74278118))
+    (uuid 5d1e688b-ea9c-4b2a-a1d3-034878a01bed))
   (wire
     (pts
       (xy 66.04 104.14)
@@ -922,7 +922,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 6749122f-70ac-4736-ae63-246b526dc501))
+    (uuid 7a6d0672-deba-4abf-8132-38f1b716993b))
   (wire
     (pts
       (xy 66.04 104.14)
@@ -930,7 +930,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 398b9c4d-9d67-4f31-8073-1a7e89006440))
+    (uuid f2583055-2d15-41aa-acb3-2e17618a3f27))
   (symbol
     (lib_id "TL:GND")
     (at 66.04 109.22 0)
@@ -938,7 +938,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid bffec770-29b1-4d1d-91ef-76b10b27db3e)
+    (uuid 8382e3f5-0899-4751-a8c7-e33c7f40751d)
     (property "Reference" "#PWR001"
       (at 66.04 112.22 0)
       (effects
@@ -960,10 +960,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 7caaf29f-83b4-4eaf-97c2-55f10d0a8b3f))
+      (uuid 7e28a040-20f6-415a-a3e7-6f30ab25869a))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR001")
           (unit 1)))))
   (wire
@@ -973,12 +973,12 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 958f4e37-f2e7-45e7-9fbc-1a0c9b0ac68e))
+    (uuid c8216555-1820-4bb3-9bc3-2a0283d06beb))
   (junction
     (at 114.30 97.79)
     (diameter 0)
     (color 0 0 0 0)
-    (uuid 24e5bdce-7883-471f-80bb-14afcee164cc))
+    (uuid 6eed81b0-126f-443d-81ba-839fee2deded))
   (wire
     (pts
       (xy 124.46 102.87)
@@ -986,7 +986,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid c83de75b-77aa-426f-80c9-b6944869dd7c))
+    (uuid b2a3f03f-ab4b-4356-98dd-79bac7caf75b))
   (wire
     (pts
       (xy 114.30 102.87)
@@ -994,7 +994,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 2bd73bee-1d2b-4b7c-86fc-ff868223d7c8))
+    (uuid b606f9a2-7f96-4584-86ea-bd2f84f1b8c2))
   (symbol
     (lib_id "TL:GND")
     (at 114.30 110.49 0)
@@ -1002,7 +1002,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 4bc43895-1b77-480c-8f11-b5433d3d8457)
+    (uuid 0f9137a7-f4a2-4128-a0d7-324b98681b76)
     (property "Reference" "#PWR002"
       (at 114.30 113.49 0)
       (effects
@@ -1024,17 +1024,17 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 2e1395f4-db99-44db-8a6b-30f900054706))
+      (uuid b512f020-5ba5-4b89-9d60-3f286ecbaf00))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR002")
           (unit 1)))))
   (junction
     (at 114.30 102.87)
     (diameter 0)
     (color 0 0 0 0)
-    (uuid b240f388-cc5b-46ed-b1d7-d3f68353a7b0))
+    (uuid 8ae85c3e-abbe-4653-bd17-38c395702801))
   (wire
     (pts
       (xy 124.46 100.33)
@@ -1042,7 +1042,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 2ab38f1d-32e6-49a0-8512-ed06709cb67f))
+    (uuid 2ec0347b-d45b-4e5c-a00a-129a2e752232))
   (wire
     (pts
       (xy 119.38 100.33)
@@ -1050,7 +1050,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 0a1ff15b-9bb0-41c7-a872-16ba6d90b693))
+    (uuid 50810bd1-47f0-4056-ab89-f6cd5e4c6f9d))
   (symbol
     (lib_id "TL:C_Polarized")
     (at 119.38 128.27 0)
@@ -1058,7 +1058,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid a0703eb5-4ec2-48d7-a126-76e06b0892fd)
+    (uuid 4eaad591-1a78-4409-96a2-2c72c43f8e0a)
     (property "Reference" "C1"
       (at 124.88 126.50 0)
       (effects
@@ -1080,12 +1080,12 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid aa43b5c0-7f6b-4042-8b46-055ad76da0a7))
+      (uuid aec4aa87-e14f-4e64-89fd-5b228decd0e4))
     (pin "2"
-      (uuid deb53417-87ba-452a-8436-024e4f156e26))
+      (uuid 6be2a7f7-b5e6-412b-852e-8429d1fc1a46))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "C1")
           (unit 1)))))
   (wire
@@ -1095,7 +1095,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 79ce4870-7318-4ab8-bdfc-1597232d7385))
+    (uuid baecda84-c12d-4b18-94ae-65b1935b08fc))
   (symbol
     (lib_id "TL:GND")
     (at 119.38 134.62 0)
@@ -1103,7 +1103,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid f1f28e4b-fadf-4c63-8ed2-1e5e7e67eb91)
+    (uuid ebb79d9f-5c1b-4436-a07e-bc1b400898ea)
     (property "Reference" "#PWR003"
       (at 119.38 137.62 0)
       (effects
@@ -1125,10 +1125,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 8c199b09-d5ec-4ce6-a674-546aa78b167d))
+      (uuid 408eca12-f0f5-4905-a352-8215c5200d71))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR003")
           (unit 1)))))
   (symbol
@@ -1138,7 +1138,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 9d0c9e2f-44a2-4ac2-81f1-b2967eaf7fa2)
+    (uuid a02672ad-2edd-421b-93b4-1fcf9ff1d35a)
     (property "Reference" "SW1"
       (at 213.36 74.74 0)
       (effects
@@ -1160,12 +1160,12 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid e7e422a8-bcca-41fd-abc0-f066a7cce51c))
+      (uuid 3fc2745e-f0a2-4e66-ac67-7dc5d41e6ad4))
     (pin "2"
-      (uuid c235eff7-f089-4a2d-a0fb-724c553658a6))
+      (uuid 8572afc5-55a2-40d9-99fd-b50e0a81a4b9))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "SW1")
           (unit 1)))))
   (wire
@@ -1175,7 +1175,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 83b58cec-b482-4c89-8de3-4659a6f02bec))
+    (uuid 2605d097-fb16-4ab6-8f8a-17e85702469e))
   (wire
     (pts
       (xy 187.96 95.25)
@@ -1183,7 +1183,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 9007e0ac-c6aa-4444-8c69-8a123d5efbfd))
+    (uuid f4cf026b-a3d8-4572-ae02-abf83a235858))
   (wire
     (pts
       (xy 187.96 78.74)
@@ -1191,7 +1191,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 60c8181c-4f3c-4343-80d7-75d4f30011c9))
+    (uuid 583a77d5-8340-4a94-9cf5-cc13fa84c7d8))
   (wire
     (pts
       (xy 218.44 78.74)
@@ -1199,7 +1199,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 69a3d0fa-ca9b-4200-b4a0-379d0ca3d037))
+    (uuid a5a56a45-d57b-408b-aa7a-30d5ccd8ca27))
   (wire
     (pts
       (xy 223.52 78.74)
@@ -1207,7 +1207,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid ecafe60c-e65c-476d-84b0-9c0c9b1407ae))
+    (uuid b3ac3bc5-d7bf-48cb-8121-42670c633849))
   (symbol
     (lib_id "TL:GND")
     (at 223.52 81.28 0)
@@ -1215,7 +1215,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 0fddeea7-af97-4f40-9a0d-2156376c740a)
+    (uuid 3ed5d5d9-261a-48ee-b8b1-d81797d3f64a)
     (property "Reference" "#PWR004"
       (at 223.52 84.28 0)
       (effects
@@ -1237,10 +1237,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 1d6f91d7-aa4f-4dbc-82b2-fa58fe4c2970))
+      (uuid 452d7647-12c1-4d13-be40-3e6f6fbbd318))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR004")
           (unit 1)))))
   (symbol
@@ -1250,7 +1250,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid b69d314a-1afa-4bd8-aa15-3c5f42d63e6e)
+    (uuid 221588f7-3d06-46a9-b51c-24d4aa45ae19)
     (property "Reference" "SW2"
       (at 213.36 87.44 0)
       (effects
@@ -1272,12 +1272,12 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 44825d64-57d0-4466-99db-f4b4a457d898))
+      (uuid e93894a2-229b-4597-ae17-714020824998))
     (pin "2"
-      (uuid 3b775081-904a-4ff6-906f-c3e5e8b4c53f))
+      (uuid 6a938f9c-073c-4ad2-a624-d7dffdbc5c5c))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "SW2")
           (unit 1)))))
   (wire
@@ -1287,7 +1287,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 82a7cd0b-15c5-458d-ad39-1538e56e6282))
+    (uuid 49014cdd-cbbd-4015-b36c-c28b55d078fc))
   (wire
     (pts
       (xy 190.50 97.79)
@@ -1295,7 +1295,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid deb562ac-b6a6-410f-9224-d61ad0010498))
+    (uuid 291a7926-c6ec-41da-ab9c-efaa5d898c6b))
   (wire
     (pts
       (xy 190.50 91.44)
@@ -1303,7 +1303,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 0faa2616-e9ca-482b-84bd-fee19d2bd3c1))
+    (uuid 3a13d5c9-84ea-4bc3-8596-890bc85d6e83))
   (wire
     (pts
       (xy 218.44 91.44)
@@ -1311,7 +1311,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 77153211-7c7d-4ee5-a215-1dfd5525fd16))
+    (uuid 0eb7f8b6-9893-484d-a12d-9e00036096d6))
   (wire
     (pts
       (xy 223.52 91.44)
@@ -1319,7 +1319,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 5bf645ac-2f4e-43d1-b336-e1afaac8d181))
+    (uuid 7b325d34-5e97-4c6b-8f60-1a6925f1f66f))
   (symbol
     (lib_id "TL:GND")
     (at 223.52 93.98 0)
@@ -1327,7 +1327,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid b56c7f1f-52b5-409e-90c4-b95ed4435e0d)
+    (uuid a05ed079-72c7-4f38-b6ad-0490d7109f7c)
     (property "Reference" "#PWR005"
       (at 223.52 96.98 0)
       (effects
@@ -1349,10 +1349,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 1b8a6a66-592a-4ec8-93fe-bd6df3f7cb2d))
+      (uuid 54333369-e3e5-42fe-9e7e-bc25cd0cf3d7))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR005")
           (unit 1)))))
   (symbol
@@ -1362,7 +1362,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid addbdad8-287c-4f09-8f27-4d4f1eaec1bd)
+    (uuid d9f5eafa-e1b8-4118-9937-672d1c0dcc63)
     (property "Reference" "SW3"
       (at 213.36 100.14 0)
       (effects
@@ -1384,12 +1384,12 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid b88a796d-b9ff-4921-9818-dab6b3bccb6e))
+      (uuid 945231df-e923-4a30-bae9-eb1be1fec5f7))
     (pin "2"
-      (uuid 8051311d-ea47-4c09-87cd-e50cda2d6e2b))
+      (uuid 62e9879e-01b4-4b08-833b-dd9eed83c5e1))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "SW3")
           (unit 1)))))
   (wire
@@ -1399,7 +1399,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 958d1ba0-1ab8-46c9-8061-159ad64ba2e5))
+    (uuid 492ce932-2051-4b21-9bea-2aab91bccddd))
   (wire
     (pts
       (xy 193.04 100.33)
@@ -1407,7 +1407,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 9e66d98f-912d-4658-84d3-3bca12774e85))
+    (uuid 49eddf1e-34ac-415a-ac65-e7f554cee030))
   (wire
     (pts
       (xy 193.04 104.14)
@@ -1415,7 +1415,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid addc471e-e65f-4af9-bc3e-7e479f7d50e8))
+    (uuid 84e8acd5-8fe2-46b7-a122-68fcbef9663b))
   (wire
     (pts
       (xy 218.44 104.14)
@@ -1423,7 +1423,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 17a69cab-5592-411f-86e2-15d85cfbcc45))
+    (uuid e9dc84f5-991c-44fa-a3d0-349e1952e75a))
   (wire
     (pts
       (xy 223.52 104.14)
@@ -1431,7 +1431,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid 48d2cfdf-509a-43ad-a588-da80255ce1e3))
+    (uuid 7d0f5c28-d5ec-4664-b4c5-94d78512436e))
   (symbol
     (lib_id "TL:GND")
     (at 223.52 106.68 0)
@@ -1439,7 +1439,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid a730cbc7-d58f-4ad5-8477-6d2b566dcc2d)
+    (uuid 13028dfd-9dfd-4154-8cd9-3c46aa6ce7ac)
     (property "Reference" "#PWR006"
       (at 223.52 109.68 0)
       (effects
@@ -1461,10 +1461,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid a9d84215-5ce4-4194-b8ee-cd149c5a7d06))
+      (uuid 2e122190-629e-487f-a3f6-29f757ea0224))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "#PWR006")
           (unit 1)))))
   (symbol
@@ -1474,7 +1474,7 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid 823d1ca9-9f03-4da2-ba6b-962d695b8cce)
+    (uuid 4a59f626-0e3b-41a8-89f0-d4ca131946b7)
     (property "Reference" "ANT1"
       (at 212.00 121.00 0)
       (effects
@@ -1496,10 +1496,10 @@
         (font
           (size 1.27 1.27)) hide))
     (pin "1"
-      (uuid 56ff4a35-3171-488a-8ee5-f8f7b708072f))
+      (uuid 6538ab18-265c-4798-954b-e527c402ed65))
     (instances
       (project "traillink_simple"
-        (path "/b4edab73-e44b-48f3-ae60-3b6aa6bcdb4b"
+        (path "/5ad039be-90e3-486a-9242-71b63eb4c8b6"
           (reference "ANT1")
           (unit 1)))))
   (wire
@@ -1509,7 +1509,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid e737b32a-85d9-46af-97bd-ee9db9d78419))
+    (uuid d18732f1-bc25-4bf7-a44c-4de2c9eacdab))
   (wire
     (pts
       (xy 180.34 102.87)
@@ -1517,7 +1517,7 @@
     (stroke
       (width 0)
       (type default))
-    (uuid a233549a-fbbc-42d9-8cdb-c4574b112a75))
+    (uuid 04fd9068-6920-45b4-8521-3d9098fa8754))
   (wire
     (pts
       (xy 180.34 132.08)
@@ -1525,35 +1525,28 @@
     (stroke
       (width 0)
       (type default))
-    (uuid c1259b23-adac-4176-bf38-8c83231e0f59))
-  (text "TrailLink unit, simple schematic (Unit A and Unit B are wired the same)"
-    (at 25.40 58.00 0)
-    (effects
-      (font
-        (size 2.2 2.2) bold)
-      (justify left bottom))
-    (uuid b7d1e7f3-c436-4ef0-8d82-c948eeb8b601))
+    (uuid b328eb75-b4c7-4c67-aba4-b1eb8f0b676f))
   (text "Buttons connect a GPIO to GND; the firmware uses the ESP32-S3 internal pull-ups, so there are no resistors."
     (at 25.40 64.00 0)
     (effects
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid 98fe085b-5750-4724-a554-6b27f8065d53))
+    (uuid 15cb554e-74fb-426d-9abd-191ab4de7d8d))
   (text "The charger module output is drawn on the board BAT socket; see Section 5.7 for what is known about this wiring."
     (at 25.40 68.00 0)
     (effects
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid 355e5fd0-2ae3-492a-8dbe-dbf9170705ad))
-  (text "The OLED, SX1262 radio and RF front end are on the Heltec board (Appendix G)."
+    (uuid a1e1c095-9feb-423b-bb73-71b629aac560))
+  (text "The OLED, SX1262 radio and RF front end are on the Heltec board (Sections 5.3 and 5.4)."
     (at 25.40 72.00 0)
     (effects
       (font
         (size 1.5 1.5))
       (justify left bottom))
-    (uuid f9c758de-ab75-4c71-aa42-45a35d6ecae1))
+    (uuid 86cbf8b4-4e98-4f3c-b5ab-afb9f48347b1))
   (sheet_instances
     (path "/"
       (page "1"))))
