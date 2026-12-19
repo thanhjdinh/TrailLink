@@ -1,0 +1,188 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid be06b2bc-1939-4172-baea-cbf4ef9ab025)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: battery")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:Battery_Cell"
+      (pin_numbers hide)
+      (pin_names
+        (offset 0) hide)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "BT"
+        (at 2.54 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "Battery_Cell"
+        (at 2.54 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0 1.524 90)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 1.524 90)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "battery cell"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_description" "Single-cell battery"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Battery_Cell_0_1"
+        (rectangle
+          (start -2.286 1.778)
+          (end 2.286 1.524)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type outline)))
+        (rectangle
+          (start -1.524 1.016)
+          (end 1.524 0.508)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type outline)))
+        (polyline
+          (pts
+            (xy 0 0.762)
+            (xy 0 0))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 1.778)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0.762 3.048)
+            (xy 1.778 3.048))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 1.27 3.556)
+            (xy 1.27 2.54))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "Battery_Cell_1_1"
+        (pin passive line
+          (at 0 5.08 270)
+          (length 2.54)
+          (name "+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -2.54 90)
+          (length 2.54)
+          (name "-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "TL:Battery_Cell")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid 16a32620-fa60-402b-8e91-27360093c368)
+    (property "Reference" "BT1"
+      (at 100.00 96.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Value" ""
+      (at 100.00 104.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "1"
+      (uuid 960b8bee-6f4d-4f70-aea3-5744b6d8382d))
+    (pin "2"
+      (uuid ad4f2620-c8b3-4c64-ba48-21ae53a0cb26))
+    (instances
+      (project "parts"
+        (path "/be06b2bc-1939-4172-baea-cbf4ef9ab025"
+          (reference "BT1")
+          (unit 1)))))
+  (text "BT1  LiPo 3.7 V 1000 mAh (802540)"
+    (at 104.00 100.60 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 29125fbe-f48a-40d7-8af8-fce154c7550e))
+  (text "+ to charger BAT+ (JST plug)"
+    (at 101.50 94.42 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 1af8ff08-ffc6-4b42-b5cb-f0d932991c2b))
+  (text "- to charger BAT-"
+    (at 101.50 104.04 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 232b23d2-a1c5-4340-8dd9-2807d29a926e))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

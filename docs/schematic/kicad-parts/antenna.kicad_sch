@@ -1,0 +1,142 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid 01cee4fa-555d-4953-afad-fac1554b089a)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: antenna")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:Antenna"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016) hide)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "AE"
+        (at -1.905 1.905 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify right)))
+      (property "Value" "Antenna"
+        (at -1.905 0 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify right)))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "antenna"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_description" "Antenna"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Antenna_0_1"
+        (polyline
+          (pts
+            (xy 0 2.54)
+            (xy 0 -3.81))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 1.27 2.54)
+            (xy 0 -2.54)
+            (xy -1.27 2.54))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "Antenna_1_1"
+        (pin input line
+          (at 0 -5.08 90)
+          (length 2.54)
+          (name "A"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "TL:Antenna")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid db3c1200-7425-4731-9bd0-978dcc9bcff7)
+    (property "Reference" "ANT1"
+      (at 100.00 96.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Value" ""
+      (at 100.00 104.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "1"
+      (uuid ae9b1119-e767-413f-af9e-5f7db65989e3))
+    (instances
+      (project "parts"
+        (path "/01cee4fa-555d-4953-afad-fac1554b089a"
+          (reference "ANT1")
+          (unit 1)))))
+  (text "ANT1  915 MHz antenna (Heltec kit)"
+    (at 104.00 98.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 2faad5dc-c5d3-425f-8296-192172aa1792))
+  (text "IPEX (U.FL) plug to the"
+    (at 103.00 103.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid b3125666-f800-4f12-8cc3-2b187598192a))
+  (text "U1 LoRa IPEX socket"
+    (at 103.00 105.50 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 8cd0e90b-6477-422b-97f5-a027c4588bbb))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

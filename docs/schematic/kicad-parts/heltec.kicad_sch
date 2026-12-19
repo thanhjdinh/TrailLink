@@ -1,0 +1,358 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid 73aeeb20-c339-40cb-b7b1-b98982c60c20)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: heltec")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:Heltec_WiFi_LoRa_32_V4.3"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016))
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "U"
+        (at 0 9.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Heltec_WiFi_LoRa_32_V4.3"
+        (at 0 -9.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Heltec_WiFi_LoRa_32_V4.3_0_1"
+        (rectangle
+          (start -25.40 7.62)
+          (end 25.40 -7.62)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background))))
+      (symbol "Heltec_WiFi_LoRa_32_V4.3_1_1"
+        (pin power_in line
+          (at -27.94 5.08 0)
+          (length 2.54)
+          (name "BAT+(battery_socket)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "B+"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -27.94 2.54 0)
+          (length 2.54)
+          (name "BAT-(battery_socket)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "B-"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_out line
+          (at -27.94 0.00 0)
+          (length 2.54)
+          (name "3V3(J3-2)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -27.94 -2.54 0)
+          (length 2.54)
+          (name "GND(J2-1,J3-1)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "G"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -27.94 -5.08 0)
+          (length 2.54)
+          (name "USB-C"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "USB"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin bidirectional line
+          (at 27.94 5.08 180)
+          (length 2.54)
+          (name "GPIO4(J3-15)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin bidirectional line
+          (at 27.94 2.54 180)
+          (length 2.54)
+          (name "GPIO6(J3-17)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin bidirectional line
+          (at 27.94 0.00 180)
+          (length 2.54)
+          (name "GPIO47(J2-13)"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "47"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 27.94 -2.54 180)
+          (length 2.54)
+          (name "LoRa_IPEX"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "A"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "TL:Heltec_WiFi_LoRa_32_V4.3")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid f329f106-eb74-4384-b781-3fb09aa8f490)
+    (property "Reference" "U1"
+      (at 100.00 90.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Heltec WiFi LoRa 32 V4.3"
+      (at 100.00 110.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "3"
+      (uuid b1054b70-a2f9-479d-9abb-861e863b6a22))
+    (pin "4"
+      (uuid 1788a476-d6bf-4275-aad0-be4542b0df41))
+    (pin "47"
+      (uuid ee2a062f-4815-4a53-af2a-e4ebca5feb8d))
+    (pin "6"
+      (uuid dc00c2bf-8340-491a-b380-92045be49d22))
+    (pin "A"
+      (uuid e8774f50-0d23-41bb-9f3d-a98295d48350))
+    (pin "B+"
+      (uuid ce46c624-f0ff-442c-a89c-2b4664944c60))
+    (pin "B-"
+      (uuid 8232d404-a856-4f5a-b1ef-18055d17c35e))
+    (pin "G"
+      (uuid d17399d0-ea31-418d-aee5-9d2ad88e97e0))
+    (pin "USB"
+      (uuid e2097150-6263-4c2c-b529-b81eb8fd4c4b))
+    (instances
+      (project "parts"
+        (path "/73aeeb20-c339-40cb-b7b1-b98982c60c20"
+          (reference "U1")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 72.06 94.92)
+      (xy 66.98 94.92))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 1e27b45f-c167-4a67-a25b-b61d036d6174))
+  (text "charger output +"
+    (at 65.98 95.42 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 7a0806ac-5f17-4ba3-8f4a-391b832bf55d))
+  (wire
+    (pts
+      (xy 72.06 97.46)
+      (xy 66.98 97.46))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid aa3ba3cd-c05e-4a66-a375-59f6de8f50d9))
+  (text "charger output -"
+    (at 65.98 97.96 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 87aba467-a9c5-4d5c-b76f-018539e85c50))
+  (wire
+    (pts
+      (xy 72.06 100.00)
+      (xy 66.98 100.00))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid ab8e502c-248d-49bf-a2cf-335411c4b440))
+  (text "to C1 +"
+    (at 65.98 100.50 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid cd0f758d-4ff7-42dc-8e98-018958e076f2))
+  (wire
+    (pts
+      (xy 72.06 102.54)
+      (xy 66.98 102.54))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid f8ce8301-fcad-46dc-96d0-abc80f7a7543))
+  (text "common ground"
+    (at 65.98 103.04 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 8e6ef682-bc9e-4aae-bf7f-5a2093dede20))
+  (wire
+    (pts
+      (xy 72.06 105.08)
+      (xy 66.98 105.08))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 8aa2c059-915b-4e00-b430-90b31a501ec1))
+  (text "laptop USB (demo)"
+    (at 65.98 105.58 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid d95d20ac-889f-45da-a8ce-976a2468018a))
+  (wire
+    (pts
+      (xy 127.94 94.92)
+      (xy 133.02 94.92))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 1eb63c0f-8037-424a-9c3b-9ddb81e8e8ab))
+  (text "SW1 NEXT"
+    (at 134.02 95.42 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 42ab989a-e1d1-4f2f-9218-6bbed2088137))
+  (wire
+    (pts
+      (xy 127.94 97.46)
+      (xy 133.02 97.46))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid da04b9a9-8b89-480a-8225-571480cef04c))
+  (text "SW2 SEND"
+    (at 134.02 97.96 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid c211fbb7-6aa3-46ea-9088-76b7c79cd333))
+  (wire
+    (pts
+      (xy 127.94 100.00)
+      (xy 133.02 100.00))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 67da385c-8203-4596-8cee-df613fade8a4))
+  (text "SW3 SOS"
+    (at 134.02 100.50 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 91840db3-b334-4460-8a72-3bd7dea87356))
+  (wire
+    (pts
+      (xy 127.94 102.54)
+      (xy 133.02 102.54))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid e734d042-f6a2-4789-ba06-6ab187971479))
+  (text "ANT1"
+    (at 134.02 103.04 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid e30fb7d9-b770-4d00-8dfa-442ad598de62))
+  (text "How the charger output reaches BAT+ and BAT- is not confirmed; see Section 5.7."
+    (at 74.60 120.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid fee18592-73a8-4eca-a64e-894ce0c0c172))
+  (text "On the board: ESP32-S3R2, SX1262 radio, KCT8103L RF front end,"
+    (at 74.60 115.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 0fbdfa1f-5d07-444b-8f08-08f3ab7e3823))
+  (text "SSD1315 OLED, Li-ion charger and 3.3 V regulator"
+    (at 74.60 117.50 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 55a6c332-16e8-491d-95d4-82e72de60fd5))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

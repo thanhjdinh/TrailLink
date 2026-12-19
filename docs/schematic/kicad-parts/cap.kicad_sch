@@ -1,0 +1,190 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid e7d182da-c19a-430d-b9ff-5327034c52b3)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: cap")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:C_Polarized"
+      (pin_numbers hide)
+      (pin_names
+        (offset 0.254))
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "C"
+        (at 0.635 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "C_Polarized"
+        (at 0.635 -2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0.9652 -3.81 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "cap capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_description" "Polarized capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "CP_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "C_Polarized_0_1"
+        (rectangle
+          (start -2.286 0.508)
+          (end 2.286 1.016)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy -1.778 2.286)
+            (xy -0.762 2.286))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy -1.27 2.794)
+            (xy -1.27 1.778))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start 2.286 -0.508)
+          (end -2.286 -1.016)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type outline))))
+      (symbol "C_Polarized_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "TL:C_Polarized")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid 52c1549e-e9c4-4583-86ea-e94fe7901c55)
+    (property "Reference" "C1"
+      (at 100.00 96.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Value" ""
+      (at 100.00 104.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "1"
+      (uuid 9e39ed41-45b5-4fe9-b727-dd04cd97a4cf))
+    (pin "2"
+      (uuid bb12a966-9ccd-49ff-b038-126ea6cb1406))
+    (instances
+      (project "parts"
+        (path "/e7d182da-c19a-430d-b9ff-5327034c52b3"
+          (reference "C1")
+          (unit 1)))))
+  (text "C1  100 uF 16 V (BOM value)"
+    (at 104.00 100.60 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 6b389bb9-5257-4212-8594-73191b0179c9))
+  (wire
+    (pts
+      (xy 100.00 96.19)
+      (xy 100.00 96.19))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 8c9b2490-5fbb-4d7e-8eea-543143b20830))
+  (text ""
+    (at 99.00 96.69 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 1a87c91d-1263-4824-8dc2-17a08c53548a))
+  (text "+ to 3V3 (J3-2)"
+    (at 101.50 95.69 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 9dac94f2-967d-4c27-b455-c36222ba22d1))
+  (text "- to GND"
+    (at 101.50 105.31 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid d9e2c217-481f-49cf-8dd0-30777b93f8d2))
+  (sheet_instances
+    (path "/"
+      (page "1"))))
