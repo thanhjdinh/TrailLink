@@ -1,0 +1,204 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid 751a0346-a808-4ff1-a4d5-a53ce81ac503)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: charger")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:MCP73871_charger_module"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016))
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "U"
+        (at 0 5.81 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "MCP73871_charger_module"
+        (at 0 -5.81 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "MCP73871_charger_module_0_1"
+        (rectangle
+          (start -8.89 3.81)
+          (end 8.89 -3.81)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background))))
+      (symbol "MCP73871_charger_module_1_1"
+        (pin passive line
+          (at -11.43 1.27 0)
+          (length 2.54)
+          (name "BAT+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "B+"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -11.43 -1.27 0)
+          (length 2.54)
+          (name "BAT-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "B-"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 11.43 1.27 180)
+          (length 2.54)
+          (name "OUT+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "O+"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 11.43 -1.27 180)
+          (length 2.54)
+          (name "OUT-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "O-"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "TL:MCP73871_charger_module")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid d260b649-c601-4495-8552-373bad43f3d1)
+    (property "Reference" "U2"
+      (at 100.00 94.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "MCP73871 charger module"
+      (at 100.00 106.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "B+"
+      (uuid 8c2643c5-6ada-4ce8-850d-ca4095f1a2bb))
+    (pin "B-"
+      (uuid 7fb194db-b2e0-479d-a38b-11fedc307498))
+    (pin "O+"
+      (uuid e4013567-b130-4d84-a822-265d1d198a60))
+    (pin "O-"
+      (uuid c87e54ef-94a5-4313-b3f4-5ee3e503fa6e))
+    (instances
+      (project "parts"
+        (path "/751a0346-a808-4ff1-a4d5-a53ce81ac503"
+          (reference "U2")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 88.57 98.73)
+      (xy 83.49 98.73))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid ed99bc73-63c1-48c5-8880-4ecaeca711cf))
+  (text "BT1 +"
+    (at 82.49 99.23 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 0b5e0ba8-ef4e-482a-80b4-9142cd6a32e5))
+  (wire
+    (pts
+      (xy 88.57 101.27)
+      (xy 83.49 101.27))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid cbd0f3a2-173a-4c1d-8581-cf99b9821a8c))
+  (text "BT1 -"
+    (at 82.49 101.77 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid e4b10c67-0752-4be5-95be-a6b63973857d))
+  (wire
+    (pts
+      (xy 111.43 98.73)
+      (xy 116.51 98.73))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 7e921869-9e5c-45c8-8a66-615355eda522))
+  (text "to U1 (Section 5.7)"
+    (at 117.51 99.23 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 8a1ad32b-ef46-41c1-8614-7abab01ea3fa))
+  (wire
+    (pts
+      (xy 111.43 101.27)
+      (xy 116.51 101.27))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 38185a97-6231-4910-a152-b4a153888f48))
+  (text "to U1 (Section 5.7)"
+    (at 117.51 101.77 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 32e2e062-9ef1-4a42-a3af-f6698775e936))
+  (text "USB and solar inputs not shown."
+    (at 86.00 110.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 20adaa3c-5e06-4105-aba7-4f7e139c457c))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

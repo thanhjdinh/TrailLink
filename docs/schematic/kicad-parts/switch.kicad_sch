@@ -1,0 +1,301 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid 0a327a54-099a-46dd-9289-c60f90e15010)
+  (paper "A4")
+  (title_block
+    (title "TrailLink part: switch")
+    (date "2026-12-18")
+    (rev "1")
+    (company "TrailLink senior capstone")
+    (comment 1 "Redrawn from Heltec schematic HTIT-WB32LAF V4.3")
+    (comment 2 "RF matching networks drawn as blocks (MN1-MN5)"))
+  (lib_symbols
+    (symbol "TL:SW_Push_Dual"
+      (pin_names
+        (offset 1.016) hide)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "SW"
+        (at 0 7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "SW_Push_Dual"
+        (at 0 -6.35 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "switch normally-open pushbutton push-button"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_description" "Push button switch, generic, symbol, four pins"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "SW_Push_Dual_0_1"
+        (circle
+          (center -2.032 -2.54)
+          (radius 0.508)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (circle
+          (center -2.032 2.54)
+          (radius 0.508)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 -0.508)
+            (xy 0 -1.016))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 0.508)
+            (xy 0 0))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 1.016)
+            (xy 0 1.524))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 2.032)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 3.048)
+            (xy 0 3.556))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 3.81)
+            (xy 0 5.588))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 2.54 -1.27)
+            (xy -2.54 -1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 2.54 3.81)
+            (xy -2.54 3.81))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (circle
+          (center 2.032 -2.54)
+          (radius 0.508)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (circle
+          (center 2.032 2.54)
+          (radius 0.508)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 2.54 0)
+          (length 2.54)
+          (name "1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 5.08 2.54 180)
+          (length 2.54)
+          (name "2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 2.54)
+          (name "3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 5.08 -2.54 180)
+          (length 2.54)
+          (name "4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (symbol "SW_Push_Dual_1_1"
+        (rectangle
+          (start -3.175 5.715)
+          (end 3.175 -4.445)
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type background))))))
+  (symbol
+    (lib_id "TL:SW_Push_Dual")
+    (at 100.00 100.00 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid fbe7188a-77e0-4065-8006-34d8408f5d26)
+    (property "Reference" "SW1-SW3"
+      (at 100.00 92.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "6 mm tactile switch"
+      (at 100.00 109.00 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "Datasheet" ""
+      (at 100.00 100.00 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (pin "1"
+      (uuid 0aed2b45-5905-4dbf-865f-cfad01a1dd7d))
+    (pin "2"
+      (uuid a9aa5dd3-6a40-4294-a386-ba1bf63b16d1))
+    (pin "3"
+      (uuid 561beba9-5357-4cb3-8329-011ce83ae7d7))
+    (pin "4"
+      (uuid 8cdb6838-3f15-4a2a-90ea-f7e2cfed6f1b))
+    (instances
+      (project "parts"
+        (path "/0a327a54-099a-46dd-9289-c60f90e15010"
+          (reference "SW1-SW3")
+          (unit 1)))))
+  (wire
+    (pts
+      (xy 94.92 97.46)
+      (xy 89.84 97.46))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid 7aed0426-fe1b-41cc-a5b1-a714f77038ef))
+  (text "to GPIO"
+    (at 88.84 97.96 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid 4038cd78-6fff-4c72-83d0-79fa509433a6))
+  (wire
+    (pts
+      (xy 105.08 102.54)
+      (xy 110.16 102.54))
+    (stroke
+      (width 0)
+      (type default))
+    (uuid c7dbe696-0431-492c-8b10-fa1413f5acd5))
+  (text "to GND"
+    (at 111.16 103.04 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 4bbd8d92-40ac-468b-9ab9-3892a8bed336))
+  (text "Legs 1-2 and legs 3-4 are joined inside;"
+    (at 83.00 114.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid 6f7f5789-46b6-499c-8cee-55c5291ea76d))
+  (text "pressing joins the two pairs."
+    (at 83.00 116.50 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid bdee89cd-16c6-4bd5-841b-873a42e7ebce))
+  (text "Diagonal legs are wired (1 and 4)."
+    (at 83.00 119.00 0)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid be02bd38-950c-4075-9f92-7f7f18aa385a))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

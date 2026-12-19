@@ -382,7 +382,7 @@ This is the TrailLink interface before any LoRa.
 | Do this | Screen should show |
 |---------|--------------------|
 | Power on | `TRAILLINK` / `I'm OK` |
-| NEXT x6 | Need Help, Heading Back, Delayed, Stay Put, On My Way, back to I'm OK |
+| NEXT x5 | Need Help, Heading Back, Delayed, Stay Put, back to I'm OK |
 | SEND | `Sending...` then `Message Sent`, then back home (**fake**, nothing is transmitted) |
 | Hold SOS | `HOLD FOR SOS`, then after 2 s `SOS ACTIVATED` (**fake**) |
 | Tap SOS | `HOLD FOR SOS`, then back home on release |
@@ -492,7 +492,7 @@ Upload **unitA** to board 1 and **unitB** to board 2 (`src/main.cpp`).
 ```
 byte 0  type            0 = NORMAL, 1 = SOS, 2 = ACK, 3 = PING
 byte 1  senderID        1 = A, 2 = B
-byte 2  messageCode     0-5 preset, 99 = SOS (PING uses 0)
+byte 2  messageCode     0-4 preset, 99 = SOS (PING uses 0)
 byte 3  sequence (low byte)
 byte 4  sequence (high byte)
 ```
@@ -532,7 +532,7 @@ Tip: if you power both units at the exact same moment, their startup pings can c
 | S3 | Hold NEXT down while pressing RST on A | self test shows `Stuck: NEXT` (then let go; the unit still works) | |
 | S4 | Time from power-on to home screen | about 6-7 s: ____ s | |
 | F1 | After startup | home: `TRAILLINK Unit A`, selected message, `Radio: Ready` | |
-| F2 | NEXT on A | message changes, wraps after On My Way | |
+| F2 | NEXT on A | message changes, wraps after Stay Put | |
 | F3 | SEND on A | A: `SENT`, then `DELIVERED` within a second or two. B: `FROM UNIT A` + message + RSSI + `press any button`. **It stays there** until a button is pressed on B; then home shows `Last: A ...` | |
 | F4 | SEND on B | same, reversed | |
 | F5 | Unplug B, SEND on A | A: `SENT`, about 3 s later `no reply, retrying...`, about 3 s after that `NO REPLY`. Serial shows two `TX` lines with the **same** sequence number | |
